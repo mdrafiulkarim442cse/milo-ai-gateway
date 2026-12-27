@@ -120,3 +120,4 @@ alembic upgrade head
 ```
 
 Or run the equivalent `ALTER TABLE` statements directly on the database.
+
