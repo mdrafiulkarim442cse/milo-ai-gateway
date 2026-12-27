@@ -294,7 +294,10 @@ async def anthropic_messages(payload: AnthropicMessageRequest, request: Request,
         )
         provider_payload = anthropic_to_openai(raw)
         provider_payload["model"] = model.model_id
-        provider_payload.setdefault("chat_template_kwargs", {"enable_thinking": payload.model.endswith("-thinking")})
+        thinking_on = payload.model.endswith("-thinking") or (
+            isinstance(raw.get("thinking"), dict) and raw["thinking"].get("type") == "enabled"
+        )
+        provider_payload.setdefault("chat_template_kwargs", {"enable_thinking": thinking_on})
         provider = _provider(request, model)
         if payload.stream:
             provider_payload["stream_options"] = {"include_usage": True}
