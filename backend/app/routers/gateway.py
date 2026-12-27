@@ -248,6 +248,7 @@ async def chat_completions(payload: OpenAIChatRequest, request: Request, db: Ses
         raw = payload.model_dump(exclude_none=True)
         provider_payload = {k: v for k, v in raw.items() if k in OPENAI_PASSTHROUGH}
         provider_payload["model"] = model.model_id
+        provider_payload.setdefault("chat_template_kwargs", {"enable_thinking": False})
         _check_compatibility(
             model,
             stream=payload.stream,
@@ -290,6 +291,7 @@ async def anthropic_messages(payload: AnthropicMessageRequest, request: Request,
         )
         provider_payload = anthropic_to_openai(raw)
         provider_payload["model"] = model.model_id
+        provider_payload.setdefault("chat_template_kwargs", {"enable_thinking": False})
         provider = _provider(request, model)
         if payload.stream:
             provider_payload["stream_options"] = {"include_usage": True}
