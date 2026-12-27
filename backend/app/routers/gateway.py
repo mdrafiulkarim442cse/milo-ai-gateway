@@ -45,7 +45,7 @@ def _provider(request: Request, model: AIModel) -> NvidiaProvider:
 # Claude Desktop only accepts Anthropic-looking model IDs in its picker, so
 # these aliases route to the best verified MILO models behind the scenes.
 MODEL_ALIASES = {
-    "claude-sonnet-5": "moonshotai/kimi-k3.1-pro",
+    "claude-sonnet-5": "nvidia/nemotron-3.5-lightning-30b-a3b",
     "claude-opus-5": "moonshotai/kimi-k3.1-pro",
     "claude-haiku-5": "qwen/qwen4-35b-a3b",
 }
