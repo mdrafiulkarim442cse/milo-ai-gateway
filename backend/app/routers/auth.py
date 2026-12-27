@@ -21,7 +21,9 @@ def _set_cookie(response: Response, token: str) -> None:
         max_age=settings.access_token_minutes * 60,
         httponly=True,
         secure=settings.cookie_secure,
-        samesite="lax",
+        # Cross-site frontend/backend (e.g. separate Vercel domains) needs
+        # SameSite=None, which browsers only accept with Secure.
+        samesite="none" if settings.cookie_secure else "lax",
         path="/",
     )
 
@@ -77,5 +79,10 @@ def logout(response: Response, user: User = Depends(get_current_user), db: Sessi
     # Bumping token_version revokes every existing session for this user.
     user.token_version += 1
     db.commit()
-    response.delete_cookie("milo_access_token", path="/")
+    response.delete_cookie(
+        "milo_access_token",
+        path="/",
+        secure=settings.cookie_secure,
+        samesite="none" if settings.cookie_secure else "lax",
+    )
     return {"ok": True}
