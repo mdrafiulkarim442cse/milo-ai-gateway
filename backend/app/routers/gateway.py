@@ -247,6 +247,7 @@ async def chat_completions(payload: OpenAIChatRequest, request: Request, db: Ses
         model = _resolve_model(db, key, payload.model)
         raw = payload.model_dump(exclude_none=True)
         provider_payload = {k: v for k, v in raw.items() if k in OPENAI_PASSTHROUGH}
+        provider_payload["model"] = model.model_id
         _check_compatibility(
             model,
             stream=payload.stream,
@@ -288,6 +289,7 @@ async def anthropic_messages(payload: AnthropicMessageRequest, request: Request,
             max_tokens=payload.max_tokens,
         )
         provider_payload = anthropic_to_openai(raw)
+        provider_payload["model"] = model.model_id
         provider = _provider(request, model)
         if payload.stream:
             provider_payload["stream_options"] = {"include_usage": True}
