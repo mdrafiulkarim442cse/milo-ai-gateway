@@ -36,6 +36,9 @@ def seed_registry(db: Session) -> None:
         )
         if existing:
             # Registry capability corrections apply to existing rows too.
+            if item.get("status") == "disabled":
+                existing.is_active = False
+                existing.status = "disabled"
             for field in ("supports_tools", "supports_streaming", "supports_vision"):
                 if item.get(field) is not None:
                     setattr(existing, field, item[field])
