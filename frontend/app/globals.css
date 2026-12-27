@@ -3,40 +3,52 @@
 @tailwind utilities;
 
 /*
-  MILO design system
-  Identity: a routing switchboard at night — deep ink surfaces, one signal-amber
-  accent, mono-spaced labels, dotted route lines. Dark-first; light theme is
-  warm paper with the same amber signal.
+  MILO design system — enterprise console.
+  Neutral zinc surfaces, hairline borders, one restrained blue accent.
+  Type scale: 12 / 13 / 14 / 16 / 20 / 24 / 32. Spacing on a 4px grid.
+  Radius: 6px controls, 8px cards. Borders do the work, shadows barely there.
 */
 :root {
-  --background: 40 20% 97%;
-  --foreground: 222 24% 10%;
+  --background: 0 0% 100%;
+  --foreground: 240 6% 10%;
   --card: 0 0% 100%;
-  --card-foreground: 222 24% 10%;
-  --muted: 40 14% 92%;
-  --muted-foreground: 222 10% 42%;
-  --border: 40 12% 86%;
-  --input: 40 12% 82%;
-  --primary: 36 96% 48%;
-  --primary-foreground: 222 30% 8%;
-  --accent: 36 96% 48%;
-  --ink: 222 28% 7%;
-  --ink-foreground: 40 20% 94%;
+  --card-foreground: 240 6% 10%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 240 4% 40%;
+  --border: 240 6% 90%;
+  --input: 240 6% 86%;
+  --primary: 224 76% 48%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 224 76% 48%;
+  --ring: 224 76% 48%;
+  --sidebar: 240 5% 98%;
+  --success: 152 60% 30%;
+  --success-bg: 152 55% 94%;
+  --danger: 0 68% 42%;
+  --danger-bg: 0 72% 96%;
+  --warning: 32 85% 34%;
+  --warning-bg: 38 92% 94%;
 }
 .dark {
-  --background: 222 28% 6%;
-  --foreground: 40 18% 94%;
-  --card: 222 24% 9%;
-  --card-foreground: 40 18% 94%;
-  --muted: 222 18% 14%;
-  --muted-foreground: 220 10% 64%;
-  --border: 222 16% 17%;
-  --input: 222 16% 20%;
-  --primary: 38 98% 54%;
-  --primary-foreground: 222 30% 8%;
-  --accent: 38 98% 54%;
-  --ink: 222 32% 4%;
-  --ink-foreground: 40 20% 94%;
+  --background: 240 6% 6%;
+  --foreground: 240 5% 93%;
+  --card: 240 5% 9%;
+  --card-foreground: 240 5% 93%;
+  --muted: 240 4% 14%;
+  --muted-foreground: 240 4% 64%;
+  --border: 240 4% 16%;
+  --input: 240 4% 20%;
+  --primary: 221 83% 60%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 221 83% 60%;
+  --ring: 221 83% 60%;
+  --sidebar: 240 6% 7%;
+  --success: 152 55% 58%;
+  --success-bg: 152 40% 13%;
+  --danger: 0 72% 68%;
+  --danger-bg: 0 45% 14%;
+  --warning: 38 90% 62%;
+  --warning-bg: 36 55% 13%;
 }
 
 * { border-color: hsl(var(--border)); }
@@ -44,71 +56,23 @@ html { scroll-behavior: smooth; }
 body {
   background: hsl(var(--background));
   color: hsl(var(--foreground));
-  font-family: "Avenir Next", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-inter), Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 code, pre, kbd {
-  font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  font-family: var(--font-jetbrains), ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 }
-::selection { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
-
-/* Small mono eyebrow label used across the product */
-.eyebrow {
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 0.6875rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-/* Blueprint grid backdrop for hero / auth panels */
-.bg-blueprint {
-  background-image:
-    linear-gradient(to right, hsl(var(--foreground) / 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, hsl(var(--foreground) / 0.055) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-.bg-blueprint-ink {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-
-/* Dotted route line that visually connects gateway nodes */
-.route-line {
-  background-image: linear-gradient(to right, hsl(var(--primary)) 42%, transparent 42%);
-  background-size: 10px 2px;
-  background-repeat: repeat-x;
-  background-position: center;
-  height: 2px;
-  opacity: 0.55;
-}
-.route-line-v {
-  background-image: linear-gradient(to bottom, hsl(var(--primary)) 42%, transparent 42%);
-  background-size: 2px 10px;
-  background-repeat: repeat-y;
-  background-position: center;
-  width: 2px;
-  opacity: 0.55;
-}
-
-@keyframes milo-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.82); }
-}
-.pulse-dot { animation: milo-pulse 2.2s ease-in-out infinite; }
-
-@keyframes milo-rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.rise { animation: milo-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.rise-1 { animation-delay: 0.08s; }
-.rise-2 { animation-delay: 0.16s; }
-.rise-3 { animation-delay: 0.24s; }
+::selection { background: hsl(var(--primary) / 0.18); }
+.tnum { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+* { scrollbar-width: thin; scrollbar-color: hsl(var(--border)) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise, .pulse-dot { animation: none; }
   html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Activity, Boxes, CheckCircle2, Coins, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { EmptyState, ErrorBanner, PageHeader } from "@/components/page-header";
+import { EmptyState, ErrorBanner, PageHeader, Skeleton } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,14 +31,14 @@ export default function DashboardPage() {
   }, []);
   if (error) return <ErrorBanner message={error} />;
   if (!data) return (
-    <div className="space-y-6" aria-busy="true">
-      <div className="h-16 w-72 animate-pulse rounded-2xl bg-muted" />
+    <div className="space-y-6" aria-busy="true" aria-label="Loading overview">
+      <Skeleton className="h-14 w-72" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="h-32 animate-pulse rounded-2xl bg-muted" />
+          <Skeleton key={i} className="h-[104px]" />
         ))}
       </div>
-      <div className="h-72 animate-pulse rounded-2xl bg-muted" />
+      <Skeleton className="h-72" />
     </div>
   );
   const cards = [
@@ -52,23 +52,19 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Console"
         title="Overview"
         description="Real usage from your MILO database records."
         actions={<Button asChild><Link href="/dashboard/keys">Create API key</Link></Button>}
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {cards.map((card) => (
-          <Card key={card.label} className="relative overflow-hidden">
-            <span className="absolute inset-x-0 top-0 h-[3px] bg-primary/80" aria-hidden />
-            <CardHeader className="pb-5 pt-5">
-              <CardDescription className="flex items-center justify-between">
-                <span className="eyebrow text-[10px]">{card.label}</span>
-                <span className="grid size-8 place-items-center rounded-lg bg-muted text-primary">
-                  <card.icon className="size-4" aria-hidden />
-                </span>
+          <Card key={card.label}>
+            <CardHeader className="p-4 pb-4">
+              <CardDescription className="flex items-center justify-between text-sm">
+                {card.label}
+                <card.icon className="size-4 text-muted-foreground" aria-hidden />
               </CardDescription>
-              <CardTitle className="pt-1 text-[34px] font-bold leading-none tracking-tight">{formatNumber(card.value)}</CardTitle>
+              <CardTitle className="tnum pt-1 text-2xl font-semibold leading-none tracking-tight">{formatNumber(card.value)}</CardTitle>
             </CardHeader>
           </Card>
         ))}
@@ -81,7 +77,7 @@ export default function DashboardPage() {
               <div className="flex h-48 items-end gap-2">
                 {data.daily_requests.map((row) => (
                   <div key={row.date} className="flex flex-1 flex-col items-center gap-2" title={`${row.date}: ${row.requests}`}>
-                    <div className="w-full rounded-t-md bg-gradient-to-t from-primary/55 to-primary transition-all hover:from-primary hover:to-primary" style={{ height: `${Math.max(4, (row.requests / max) * 160)}px` }} />
+                    <div className="w-full rounded-t-sm bg-primary/70 transition-colors duration-150 hover:bg-primary" style={{ height: `${Math.max(4, (row.requests / max) * 160)}px` }} />
                     <span className="hidden text-[10px] text-muted-foreground xl:block">{row.date.slice(5)}</span>
                   </div>
                 ))}
@@ -106,9 +102,9 @@ export default function DashboardPage() {
                   <TableRow key={row.id}>
                     <TableCell className="max-w-56 truncate font-mono text-xs">{row.model_id}</TableCell>
                     <TableCell>{row.protocol}</TableCell>
-                    <TableCell><Badge className={row.status === "success" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400"}>{row.status_code}</Badge></TableCell>
-                    <TableCell>{formatNumber(row.total_tokens)}</TableCell>
-                    <TableCell>{row.latency_ms ?? "—"} ms</TableCell>
+                    <TableCell><Badge tone={row.status === "success" ? "success" : "danger"} dot>{row.status_code}</Badge></TableCell>
+                    <TableCell className="tnum">{formatNumber(row.total_tokens)}</TableCell>
+                    <TableCell className="tnum">{row.latency_ms ?? "—"} ms</TableCell>
                   </TableRow>
                 ))}
                 {!data.recent_activity.length && <TableRow><TableCell colSpan={5}><EmptyState icon={Activity} title="No API activity yet" text="Gateway calls made with your MILO keys will appear here." /></TableCell></TableRow>}

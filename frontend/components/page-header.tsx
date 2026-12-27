@@ -1,35 +1,30 @@
+import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Consistent dashboard/docs page heading: mono eyebrow, tight title, muted lede. */
+/** Dashboard page heading: title, one-line description, actions right. */
 export function PageHeader({
-  eyebrow,
   title,
   description,
   actions,
   className,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   description?: string;
   actions?: React.ReactNode;
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-wrap items-end justify-between gap-4", className)}>
+    <div className={cn("flex flex-wrap items-start justify-between gap-4", className)}>
       <div className="min-w-0">
-        <p className="eyebrow flex items-center gap-2 text-primary">
-          <span className="inline-block size-1.5 rounded-full bg-primary" aria-hidden />
-          {eyebrow}
-        </p>
-        <h1 className="mt-2 text-[28px] font-bold leading-tight tracking-tight sm:text-[32px]">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>}
+        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+        {description && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
 
-/** Friendly empty state for tables and panels. */
 export function EmptyState({
   icon: Icon,
   title,
@@ -42,22 +37,26 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center px-6 py-12 text-center">
-      <span className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">
-        <Icon className="size-5" />
+    <div className="flex flex-col items-center px-6 py-10 text-center">
+      <span className="grid size-10 place-items-center rounded-full border border-border bg-muted text-muted-foreground">
+        <Icon className="size-[18px]" />
       </span>
-      <p className="mt-4 font-semibold">{title}</p>
-      <p className="mt-1 max-w-sm text-sm leading-6 text-muted-foreground">{text}</p>
-      {action && <div className="mt-5">{action}</div>}
+      <p className="mt-3 text-base font-medium">{title}</p>
+      <p className="mt-1 max-w-sm text-sm text-muted-foreground">{text}</p>
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
 
-/** Inline error banner shared by dashboard pages. */
 export function ErrorBanner({ message }: { message: string }) {
   return (
-    <p role="alert" className="rounded-lg border border-red-500/35 bg-red-500/[0.08] px-4 py-3 text-sm text-red-600 dark:text-red-400">
-      {message}
+    <p role="alert" className="flex items-start gap-2.5 rounded-md border border-danger/30 bg-danger-bg px-3.5 py-3 text-sm text-danger">
+      <AlertCircle className="mt-px size-4 shrink-0" aria-hidden />
+      <span>{message}</span>
     </p>
   );
+}
+
+export function Skeleton({ className }: { className?: string }) {
+  return <div aria-hidden className={cn("animate-pulse rounded-md bg-muted", className)} />;
 }

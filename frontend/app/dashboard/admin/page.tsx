@@ -2,7 +2,7 @@
 
 import { Activity, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { EmptyState, ErrorBanner, PageHeader } from "@/components/page-header";
+import { EmptyState, ErrorBanner, PageHeader, Skeleton } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -43,20 +43,19 @@ export default function AdminPage() {
 
   if (error) return <ErrorBanner message={error} />;
   if (!overview) return (
-    <div className="space-y-6" aria-busy="true">
-      <div className="h-16 w-72 animate-pulse rounded-2xl bg-muted" />
+    <div className="space-y-6" aria-busy="true" aria-label="Loading admin">
+      <Skeleton className="h-14 w-72" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="h-32 animate-pulse rounded-2xl bg-muted" />
+          <Skeleton key={i} className="h-[104px]" />
         ))}
       </div>
-      <div className="h-72 animate-pulse rounded-2xl bg-muted" />
+      <Skeleton className="h-72" />
     </div>
   );
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Administration"
         title="Admin"
         description="Users, registry, provider state, health, and request monitoring."
         actions={
@@ -78,11 +77,10 @@ export default function AdminPage() {
           ["Users", overview.users], ["Active models", overview.active_models],
           ["Requests", overview.requests], ["Tokens", overview.total_tokens],
         ].map(([label, value]) => (
-          <Card key={String(label)} className="relative overflow-hidden">
-            <span className="absolute inset-x-0 top-0 h-[3px] bg-primary/80" aria-hidden />
-            <CardHeader className="pb-5 pt-5">
-              <CardDescription><span className="eyebrow text-[10px]">{label}</span></CardDescription>
-              <CardTitle className="pt-1 text-[34px] font-bold leading-none tracking-tight">{formatNumber(Number(value))}</CardTitle>
+          <Card key={String(label)}>
+            <CardHeader className="p-4 pb-4">
+              <CardDescription className="text-sm">{label}</CardDescription>
+              <CardTitle className="tnum pt-1 text-2xl font-semibold leading-none tracking-tight">{formatNumber(Number(value))}</CardTitle>
             </CardHeader>
           </Card>
         ))}
@@ -90,8 +88,8 @@ export default function AdminPage() {
       <Card>
         <CardHeader><CardTitle>System health</CardTitle><CardDescription>Provider credential is read from backend environment variables only.</CardDescription></CardHeader>
         <CardContent className="flex flex-wrap gap-3">
-          <Badge className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><span className="pulse-dot size-1.5 rounded-full bg-emerald-500" aria-hidden /> Database reachable</Badge>
-          <Badge className={overview.provider_configured ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"}>
+          <Badge tone="success" dot>Database reachable</Badge>
+          <Badge tone={overview.provider_configured ? "success" : "warning"} dot>
             NVIDIA_API_KEY {overview.provider_configured ? "configured" : "not configured"}
           </Badge>
           <Badge>{overview.failed_requests} failed requests</Badge>
@@ -118,10 +116,10 @@ export default function AdminPage() {
         <TableBody>{models.map((model) => (
           <TableRow key={model.model_id}>
             <TableCell><p className="font-medium">{model.display_name}</p><p className="font-mono text-xs text-muted-foreground">{model.model_id}</p></TableCell>
-            <TableCell><input type="checkbox" className="size-4 accent-[hsl(var(--primary))]" checked={model.is_active} onChange={(e) => patchModel(model, { is_active: e.target.checked })} /></TableCell>
+            <TableCell><input type="checkbox" className="size-4 accent-[hsl(var(--primary))]" aria-label={`Toggle ${model.display_name} active`} checked={model.is_active} onChange={(e) => patchModel(model, { is_active: e.target.checked })} /></TableCell>
             {(["supports_streaming", "supports_tools", "supports_vision"] as const).map((field) => (
               <TableCell key={field}>
-                <select className="h-9 rounded-[9px] border border-input bg-background px-2.5 text-sm transition-colors hover:border-foreground/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/35" value={triState(model[field])} onChange={(e) => patchModel(model, { [field]: parseTriState(e.target.value) })}>
+                <select aria-label={`${field} for ${model.display_name}`} className="h-8 rounded-md border border-input bg-background px-2 text-sm transition-colors duration-150 hover:border-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25" value={triState(model[field])} onChange={(e) => patchModel(model, { [field]: parseTriState(e.target.value) })}>
                   <option value="unknown">Unknown</option><option value="true">Yes</option><option value="false">No</option>
                 </select>
               </TableCell>

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, BookOpen, Boxes, KeyRound, LayoutDashboard, LogOut, Shield } from "lucide-react";
-import { useEffect, useState } from "react";
+import { BarChart3, BookOpen, Boxes, KeyRound, LayoutDashboard, LogOut, Search, Shield } from "lucide-react";
+import { FormEvent, useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { apiFetch, type User } from "@/lib/api";
@@ -31,29 +31,27 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join("");
+  const current = nav.find((link) => link.href === pathname);
 
   async function logout() {
     await apiFetch("/api/auth/logout", { method: "POST" }).catch(() => null);
     router.push("/login");
   }
 
-  return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[264px_1fr]">
-      {/* Sidebar — always ink, in both themes: the switchboard panel */}
-      <aside className="relative overflow-hidden bg-ink text-ink-foreground lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
-        <div
-          className="bg-blueprint-ink pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_90%_55%_at_0%_0%,black,transparent)]"
-          aria-hidden
-        />
-        <div className="relative flex items-center justify-between px-5 pb-2 pt-5">
-          <Logo dark sub="Console" />
-          <span className="[&_button]:text-white/60 [&_button:hover]:bg-white/10 [&_button:hover]:text-white">
-            <ThemeToggle />
-          </span>
-        </div>
+  function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const query = String(new FormData(event.currentTarget).get("q") ?? "").trim();
+    router.push(query ? `/dashboard/models?q=${encodeURIComponent(query)}` : "/dashboard/models");
+  }
 
-        <p className="eyebrow relative hidden px-5 pb-2 pt-6 text-white/35 lg:block">Gateway</p>
-        <nav className="relative flex gap-1 overflow-x-auto px-3 pb-4 lg:flex-col lg:overflow-visible lg:px-3 lg:pb-0">
+  return (
+    <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
+      <aside className="border-b border-border bg-sidebar lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r">
+        <div className="flex h-14 items-center justify-between px-4">
+          <Logo sub="Console" />
+        </div>
+        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible lg:pb-0" aria-label="Console">
+          <p className="hidden px-2 pb-1.5 pt-2 text-xs font-medium text-muted-foreground lg:block">Gateway</p>
           {nav.map((link) => {
             const active = pathname === link.href;
             return (
@@ -62,17 +60,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group relative flex shrink-0 items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-medium transition-colors",
-                  active ? "bg-white/[0.09] text-white" : "text-white/55 hover:bg-white/[0.05] hover:text-white"
+                  "flex shrink-0 items-center gap-2.5 rounded-md px-2.5 py-2 text-base font-medium transition-colors duration-150",
+                  active
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 )}
               >
-                {active && (
-                  <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-primary" aria-hidden />
-                )}
-                <link.icon className={cn("size-[18px]", active ? "text-primary" : "text-white/40 group-hover:text-white/70")} />
+                <link.icon className={cn("size-4", active ? "text-foreground" : "text-muted-foreground")} aria-hidden />
                 {link.label}
                 {link.href === "/dashboard/admin" && (
-                  <span className="ml-auto hidden rounded-full bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary lg:inline">
+                  <span className="ml-auto hidden rounded-full border border-border bg-background px-1.5 py-px text-[11px] font-medium text-muted-foreground lg:inline">
                     Admin
                   </span>
                 )}
@@ -80,38 +77,61 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             );
           })}
         </nav>
-
-        <div className="relative mt-auto hidden p-4 lg:block">
-          <div className="rounded-2xl bg-white/[0.05] p-4 ring-1 ring-white/[0.08]">
-            <div className="flex items-center gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-mono text-sm font-bold text-primary-foreground">
-                {initials || "M"}
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-white">
-                  {user?.full_name || user?.email || "Loading…"}
-                </p>
-                <p className="truncate text-xs text-white/45">{user?.email}</p>
-              </div>
+        <div className="mt-auto hidden border-t border-border p-3 lg:block">
+          <div className="flex items-center gap-2.5 px-1.5 py-1">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold text-foreground" aria-hidden>
+              {initials || "M"}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium leading-tight">{user?.full_name || user?.email || "Loading…"}</p>
+              <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
             </div>
             <button
               type="button"
               onClick={logout}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-[10px] border border-white/12 px-3 py-2 text-sm font-medium text-white/70 transition-colors hover:border-white/25 hover:bg-white/[0.06] hover:text-white"
+              aria-label="Log out"
+              title="Log out"
+              className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
             >
-              <LogOut className="size-4" aria-hidden /> Log out
+              <LogOut className="size-4" aria-hidden />
             </button>
           </div>
-          <p className="eyebrow mt-4 flex items-center gap-2 px-1 text-[9px] text-white/30">
-            <span className="pulse-dot size-1.5 rounded-full bg-emerald-400" aria-hidden />
-            One API · Multiple Models
-          </p>
         </div>
       </aside>
 
-      <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
-        <div className="mx-auto max-w-6xl">{children}</div>
-      </main>
+      <div className="min-w-0">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur sm:px-6 lg:px-8">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <span className="hidden sm:inline">Console</span>
+            <span className="hidden sm:inline" aria-hidden>/</span>
+            <span className="font-medium text-foreground">{current?.label ?? "Overview"}</span>
+          </nav>
+          <form onSubmit={search} className="relative ml-auto hidden w-full max-w-xs sm:block" role="search">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input
+              name="q"
+              type="search"
+              placeholder="Search models…"
+              aria-label="Search models"
+              className="h-9 w-full rounded-md border border-input bg-background pl-9 pr-3 text-base shadow-card transition-colors duration-150 placeholder:text-muted-foreground/70 hover:border-muted-foreground/50 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+            />
+          </form>
+          <div className="ml-auto sm:ml-0">
+            <ThemeToggle />
+          </div>
+          <button
+            type="button"
+            onClick={logout}
+            aria-label="Log out"
+            className="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground lg:hidden"
+          >
+            <LogOut className="size-4" aria-hidden />
+          </button>
+        </header>
+        <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <div className="mx-auto max-w-6xl">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }

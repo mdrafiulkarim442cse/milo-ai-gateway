@@ -6,7 +6,7 @@ import { EmptyState, ErrorBanner, PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { FieldHint, Input, Label } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { apiFetch, type ApiKey } from "@/lib/api";
 import { formatNumber } from "@/lib/utils";
@@ -43,41 +43,41 @@ export default function KeysPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Access"
         title="API keys"
         description="Keys are shown once and stored only as hashes. Revoke any key instantly."
       />
       {error && <ErrorBanner message={error} />}
       {created?.api_key && (
-        <Card className="border-primary/50 shadow-signal">
+        <Card className="border-primary/40">
           <CardHeader>
             <CardTitle>Copy your new key now</CardTitle>
             <CardDescription>MILO cannot show it again. Store it in a secret manager or environment variable.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap items-center gap-3">
-            <code className="break-all rounded-[10px] bg-ink px-4 py-3 text-sm text-primary">{created.api_key}</code>
+            <code className="break-all rounded-md border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100">{created.api_key}</code>
             <Button variant="outline" onClick={() => navigator.clipboard.writeText(created.api_key!)}><Copy /> Copy</Button>
             <Button variant="ghost" onClick={() => setCreated(null)}>Done</Button>
           </CardContent>
         </Card>
       )}
       <Card>
-        <CardHeader><CardTitle className="flex items-center gap-2"><KeyRound className="size-5 text-primary" /> Generate key</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Generate key</CardTitle><CardDescription>The full key is shown once, immediately after creation.</CardDescription></CardHeader>
         <CardContent>
-          <form onSubmit={create} className="grid items-end gap-4 md:grid-cols-[1fr_1.4fr_180px_auto]">
-            <label className="block">
-              <span className="eyebrow mb-2 block text-muted-foreground">Key name</span>
-              <Input name="name" placeholder="e.g. Claude Code" required />
-            </label>
-            <label className="block">
-              <span className="eyebrow mb-2 block text-muted-foreground">Allowed models (optional)</span>
-              <Input name="allowed_models" placeholder="Comma-separated model IDs" />
-            </label>
-            <label className="block">
-              <span className="eyebrow mb-2 block text-muted-foreground">Req / min (optional)</span>
-              <Input name="rate_limit" type="number" min="1" placeholder="Default" />
-            </label>
-            <Button className="h-11">Create key</Button>
+          <form onSubmit={create} className="grid items-start gap-4 md:grid-cols-[1fr_1.4fr_180px_auto] md:[&>button]:mt-[26px]">
+            <div>
+              <Label htmlFor="key-name">Key name</Label>
+              <Input id="key-name" name="name" placeholder="e.g. Claude Code" required />
+            </div>
+            <div>
+              <Label htmlFor="key-models">Allowed models <span className="font-normal text-muted-foreground">(optional)</span></Label>
+              <Input id="key-models" name="allowed_models" placeholder="Comma-separated model IDs" />
+              <FieldHint>Leave empty to allow every active model.</FieldHint>
+            </div>
+            <div>
+              <Label htmlFor="key-rate">Requests / min <span className="font-normal text-muted-foreground">(optional)</span></Label>
+              <Input id="key-rate" name="rate_limit" type="number" min="1" placeholder="Default" />
+            </div>
+            <Button>Create key</Button>
           </form>
         </CardContent>
       </Card>
@@ -91,16 +91,16 @@ export default function KeysPage() {
                 <TableCell className="font-mono text-xs">{key.prefix}…</TableCell>
                 <TableCell>{new Date(key.created_at).toLocaleDateString()}</TableCell>
                 <TableCell>{key.last_used_at ? new Date(key.last_used_at).toLocaleString() : "Never"}</TableCell>
-                <TableCell>{formatNumber(key.request_count)}</TableCell>
-                <TableCell>{formatNumber(key.total_tokens)}</TableCell>
-                <TableCell><Badge className={key.revoked_at ? "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400" : "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"}>{key.revoked_at ? "Revoked" : "Active"}</Badge></TableCell>
+                <TableCell className="tnum">{formatNumber(key.request_count)}</TableCell>
+                <TableCell className="tnum">{formatNumber(key.total_tokens)}</TableCell>
+                <TableCell><Badge tone={key.revoked_at ? "danger" : "success"} dot>{key.revoked_at ? "Revoked" : "Active"}</Badge></TableCell>
                 <TableCell>
                   {!key.revoked_at && (
                     <Button variant="ghost" size="icon" aria-label={`Revoke ${key.name}`} onClick={async () => {
                       if (!confirm(`Revoke "${key.name}"? This cannot be undone.`)) return;
                       await apiFetch(`/api/keys/${key.id}`, { method: "DELETE" });
                       load();
-                    }}><Trash2 className="text-red-500" /></Button>
+                    }}><Trash2 className="text-danger" aria-hidden /></Button>
                   )}
                 </TableCell>
               </TableRow>
