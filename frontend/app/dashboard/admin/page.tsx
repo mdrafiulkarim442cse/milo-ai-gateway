@@ -1,7 +1,8 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
+import { Activity, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { EmptyState, ErrorBanner, PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,15 +41,25 @@ export default function AdminPage() {
   const triState = (value: boolean | null) => value === null ? "unknown" : String(value);
   const parseTriState = (value: string) => value === "unknown" ? null : value === "true";
 
-  if (error) return <p className="text-red-500">{error}</p>;
-  if (!overview) return <p className="text-muted-foreground">Loading admin…</p>;
+  if (error) return <ErrorBanner message={error} />;
+  if (!overview) return (
+    <div className="space-y-6" aria-busy="true">
+      <div className="h-16 w-72 animate-pulse rounded-2xl bg-muted" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="h-32 animate-pulse rounded-2xl bg-muted" />
+        ))}
+      </div>
+      <div className="h-72 animate-pulse rounded-2xl bg-muted" />
+    </div>
+  );
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
-          <p className="mt-1 text-muted-foreground">Users, registry, provider state, health, and request monitoring.</p>
-        </div>
+      <PageHeader
+        eyebrow="Administration"
+        title="Admin"
+        description="Users, registry, provider state, health, and request monitoring."
+        actions={
         <Button onClick={async () => {
           setMessage("Syncing NVIDIA catalog…");
           try {
@@ -59,21 +70,28 @@ export default function AdminPage() {
             setMessage(err instanceof Error ? err.message : "Sync failed");
           }
         }}><RefreshCw /> Sync NVIDIA models</Button>
-      </div>
+        }
+      />
       {message && <p className="rounded-md border border-border bg-muted p-3 text-sm">{message}</p>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
           ["Users", overview.users], ["Active models", overview.active_models],
           ["Requests", overview.requests], ["Tokens", overview.total_tokens],
         ].map(([label, value]) => (
-          <Card key={String(label)}><CardHeader className="pb-2"><CardDescription>{label}</CardDescription><CardTitle className="text-3xl">{formatNumber(Number(value))}</CardTitle></CardHeader></Card>
+          <Card key={String(label)} className="relative overflow-hidden">
+            <span className="absolute inset-x-0 top-0 h-[3px] bg-primary/80" aria-hidden />
+            <CardHeader className="pb-5 pt-5">
+              <CardDescription><span className="eyebrow text-[10px]">{label}</span></CardDescription>
+              <CardTitle className="pt-1 text-[34px] font-bold leading-none tracking-tight">{formatNumber(Number(value))}</CardTitle>
+            </CardHeader>
+          </Card>
         ))}
       </div>
       <Card>
         <CardHeader><CardTitle>System health</CardTitle><CardDescription>Provider credential is read from backend environment variables only.</CardDescription></CardHeader>
         <CardContent className="flex flex-wrap gap-3">
-          <Badge className="text-emerald-500">Database reachable</Badge>
-          <Badge className={overview.provider_configured ? "text-emerald-500" : "text-amber-500"}>
+          <Badge className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><span className="pulse-dot size-1.5 rounded-full bg-emerald-500" aria-hidden /> Database reachable</Badge>
+          <Badge className={overview.provider_configured ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400"}>
             NVIDIA_API_KEY {overview.provider_configured ? "configured" : "not configured"}
           </Badge>
           <Badge>{overview.failed_requests} failed requests</Badge>
@@ -100,10 +118,10 @@ export default function AdminPage() {
         <TableBody>{models.map((model) => (
           <TableRow key={model.model_id}>
             <TableCell><p className="font-medium">{model.display_name}</p><p className="font-mono text-xs text-muted-foreground">{model.model_id}</p></TableCell>
-            <TableCell><input type="checkbox" checked={model.is_active} onChange={(e) => patchModel(model, { is_active: e.target.checked })} /></TableCell>
+            <TableCell><input type="checkbox" className="size-4 accent-[hsl(var(--primary))]" checked={model.is_active} onChange={(e) => patchModel(model, { is_active: e.target.checked })} /></TableCell>
             {(["supports_streaming", "supports_tools", "supports_vision"] as const).map((field) => (
               <TableCell key={field}>
-                <select className="rounded-md border border-input bg-background px-2 py-1" value={triState(model[field])} onChange={(e) => patchModel(model, { [field]: parseTriState(e.target.value) })}>
+                <select className="h-9 rounded-[9px] border border-input bg-background px-2.5 text-sm transition-colors hover:border-foreground/25 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/35" value={triState(model[field])} onChange={(e) => patchModel(model, { [field]: parseTriState(e.target.value) })}>
                   <option value="unknown">Unknown</option><option value="true">Yes</option><option value="false">No</option>
                 </select>
               </TableCell>

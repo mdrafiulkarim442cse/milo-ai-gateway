@@ -1,6 +1,8 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { BarChart3 } from "lucide-react";
+import { EmptyState, ErrorBanner, PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,18 +39,28 @@ export default function UsagePage() {
   const max = Math.max(1, ...(data?.daily.map((row) => row.requests) ?? [1]));
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-semibold tracking-tight">Usage & analytics</h1>
-        <p className="mt-1 text-muted-foreground">Request history, tokens, latency, and errors from real gateway records.</p>
-      </div>
-      <form onSubmit={filter} className="grid gap-3 md:grid-cols-[180px_180px_1fr_auto]">
-        <Input name="start_date" type="date" aria-label="Start date" />
-        <Input name="end_date" type="date" aria-label="End date" />
-        <Input name="model" placeholder="Exact model ID" />
-        <Button>Filter</Button>
+      <PageHeader
+        eyebrow="Analytics"
+        title="Usage & analytics"
+        description="Request history, tokens, latency, and errors from real gateway records."
+      />
+      <form onSubmit={filter} className="grid items-end gap-4 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5 md:grid-cols-[180px_180px_1fr_auto]">
+        <label className="block">
+          <span className="eyebrow mb-2 block text-muted-foreground">From</span>
+          <Input name="start_date" type="date" aria-label="Start date" />
+        </label>
+        <label className="block">
+          <span className="eyebrow mb-2 block text-muted-foreground">To</span>
+          <Input name="end_date" type="date" aria-label="End date" />
+        </label>
+        <label className="block">
+          <span className="eyebrow mb-2 block text-muted-foreground">Model</span>
+          <Input name="model" placeholder="Exact model ID" />
+        </label>
+        <Button className="h-11">Filter</Button>
       </form>
-      {error && <p className="text-red-500">{error}</p>}
-      {!data ? <p className="text-muted-foreground">Loading usage…</p> : (
+      {error && <ErrorBanner message={error} />}
+      {!data ? <div className="space-y-4" aria-busy="true"><div className="h-64 animate-pulse rounded-2xl bg-muted" /><div className="h-64 animate-pulse rounded-2xl bg-muted" /></div> : (
         <>
           <div className="grid gap-4 xl:grid-cols-2">
             <Card>
@@ -56,9 +68,9 @@ export default function UsagePage() {
               <CardContent>
                 {data.daily.length ? <div className="flex h-44 items-end gap-2">{data.daily.map((row) => (
                   <div key={row.date} className="flex flex-1 flex-col items-center gap-2" title={`${row.date}: ${row.requests}`}>
-                    <div className="w-full rounded-t bg-emerald-500" style={{ height: `${Math.max(4, (row.requests / max) * 140)}px` }} />
+                    <div className="w-full rounded-t-md bg-gradient-to-t from-primary/55 to-primary transition-all hover:from-primary hover:to-primary" style={{ height: `${Math.max(4, (row.requests / max) * 140)}px` }} />
                     <span className="hidden text-[10px] text-muted-foreground xl:block">{row.date.slice(5)}</span>
-                  </div>))}</div> : <p className="text-sm text-muted-foreground">No usage in this range.</p>}
+                  </div>))}</div> : <EmptyState icon={BarChart3} title="No usage in this range" text="Gateway requests in the selected period will chart here." />}
               </CardContent>
             </Card>
             <Card>
@@ -85,7 +97,7 @@ export default function UsagePage() {
                   <TableCell>{row.created_at ? new Date(row.created_at).toLocaleString() : "—"}</TableCell>
                   <TableCell className="font-mono text-xs">{row.model_id}</TableCell>
                   <TableCell>{row.protocol}{row.streamed ? " · stream" : ""}</TableCell>
-                  <TableCell><Badge className={row.status === "success" ? "text-emerald-500" : "text-red-500"}>{row.status_code}</Badge></TableCell>
+                  <TableCell><Badge className={row.status === "success" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400"}>{row.status_code}</Badge></TableCell>
                   <TableCell>{formatNumber(row.total_tokens)}</TableCell>
                   <TableCell>{row.latency_ms ?? "—"} ms</TableCell>
                   <TableCell>{row.error_code ?? "—"}</TableCell>

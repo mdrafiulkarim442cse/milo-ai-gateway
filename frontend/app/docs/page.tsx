@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CodeBlock } from "@/components/code-block";
+import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,12 +21,9 @@ export default function DocsPage() {
   const model = "moonshotai/kimi-k3.1-pro";
   return (
     <main className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-3 font-semibold">
-            <span className="grid size-9 place-items-center rounded-lg bg-emerald-500 font-black text-zinc-950">M</span>
-            MILO Docs
-          </Link>
+          <Logo sub="Documentation" />
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <Button asChild variant="outline"><Link href="/dashboard">Dashboard</Link></Button>
@@ -35,35 +33,36 @@ export default function DocsPage() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[220px_1fr]">
         <aside className="lg:sticky lg:top-24 lg:h-fit">
           <nav className="flex gap-2 overflow-x-auto lg:flex-col">
-            {sections.map(([id, label]) => (
-              <a key={id} href={`#${id}`} className="shrink-0 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">{label}</a>
+            {sections.map(([id, label], index) => (
+              <a key={id} href={`#${id}`} className="flex shrink-0 items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"><span className="font-mono text-[11px] text-primary">{String(index + 1).padStart(2, "0")}</span>{label}</a>
             ))}
           </nav>
         </aside>
-        <article className="min-w-0 space-y-12">
-          <section id="getting-started" className="space-y-4">
-            <h1 className="text-4xl font-semibold tracking-tight">MILO AI Gateway documentation</h1>
+        <article className="min-w-0 max-w-3xl space-y-14 pb-10">
+          <section id="getting-started" className="scroll-mt-24 space-y-4">
+            <p className="eyebrow flex items-center gap-2 text-primary"><span className="inline-block size-1.5 rounded-full bg-primary" aria-hidden /> Developer docs</p>
+            <h1 className="text-4xl font-bold tracking-tight sm:text-[42px]">MILO AI Gateway documentation</h1>
             <p className="text-lg text-muted-foreground">One API. Multiple Models. One Gateway.</p>
-            <ol className="list-decimal space-y-2 pl-6 text-muted-foreground">
+            <ol className="list-decimal space-y-2.5 pl-6 leading-7 text-muted-foreground marker:font-mono marker:text-primary">
               <li>Create an account and sign in.</li>
               <li>Generate a MILO API key in the dashboard. It is shown once.</li>
               <li>Pick an active model ID from the catalog.</li>
               <li>Call the OpenAI- or Anthropic-compatible endpoint below.</li>
             </ol>
             <Card><CardHeader><CardTitle>Base URLs</CardTitle></CardHeader><CardContent className="space-y-2 text-sm">
-              <p>OpenAI-compatible: <code>{GATEWAY_URL}/v1</code></p>
-              <p>Anthropic-compatible root: <code>{GATEWAY_URL}</code> (the client appends <code>/v1/messages</code>)</p>
+              <p>OpenAI-compatible: <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[13px] text-foreground">{GATEWAY_URL}/v1</code></p>
+              <p>Anthropic-compatible root: <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[13px] text-foreground">{GATEWAY_URL}</code> (the client appends <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[13px] text-foreground">/v1/messages</code>)</p>
             </CardContent></Card>
           </section>
 
-          <section id="authentication" className="space-y-4">
-            <h2 className="text-3xl font-semibold">Authentication</h2>
-            <p className="text-muted-foreground">Send your MILO key as a bearer token or <code>x-api-key</code>. Never put the NVIDIA provider key in a client.</p>
+          <section id="authentication" className="scroll-mt-24 space-y-4">
+            <h2 className="border-t border-dashed border-border pt-10 text-[28px] font-bold tracking-tight">Authentication</h2>
+            <p className="text-muted-foreground">Send your MILO key as a bearer token or <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[13px] text-foreground">x-api-key</code>. Never put the NVIDIA provider key in a client.</p>
             <CodeBlock code={`Authorization: Bearer $MILO_API_KEY\n# or\nx-api-key: $MILO_API_KEY`} language="http" />
           </section>
 
-          <section id="openai" className="space-y-4">
-            <h2 className="text-3xl font-semibold">OpenAI-compatible API</h2>
+          <section id="openai" className="scroll-mt-24 space-y-4">
+            <h2 className="border-t border-dashed border-border pt-10 text-[28px] font-bold tracking-tight">OpenAI-compatible API</h2>
             <CodeBlock code={`curl ${GATEWAY_URL}/v1/chat/completions \\
   -H "Authorization: Bearer $MILO_API_KEY" \\
   -H "Content-Type: application/json" \\
@@ -92,8 +91,8 @@ const response = await client.chat.completions.create({
 console.log(response.choices[0].message.content);`} />
           </section>
 
-          <section id="anthropic" className="space-y-4">
-            <h2 className="text-3xl font-semibold">Anthropic-compatible API</h2>
+          <section id="anthropic" className="scroll-mt-24 space-y-4">
+            <h2 className="border-t border-dashed border-border pt-10 text-[28px] font-bold tracking-tight">Anthropic-compatible API</h2>
             <p className="text-muted-foreground">MILO translates Messages requests, tools, images, and streaming events to NVIDIA's OpenAI-compatible format and back.</p>
             <CodeBlock code={`curl ${GATEWAY_URL}/v1/messages \\
   -H "x-api-key: $MILO_API_KEY" \\
@@ -102,28 +101,28 @@ console.log(response.choices[0].message.content);`} />
   -d '{"model":"${model}","max_tokens":1024,"system":"Be concise.","messages":[{"role":"user","content":"Hello"}]}'`} />
           </section>
 
-          <section id="claude-code" className="space-y-4">
-            <h2 className="text-3xl font-semibold">Claude Code setup</h2>
+          <section id="claude-code" className="scroll-mt-24 space-y-4">
+            <h2 className="border-t border-dashed border-border pt-10 text-[28px] font-bold tracking-tight">Claude Code setup</h2>
             <p className="text-muted-foreground">
               Use a model whose catalog entry verifies tool calling. NVIDIA-hosted models are not Anthropic Claude models;
               quality and tool behaviour depend on the selected model.
             </p>
-            <h3 className="text-xl font-semibold">Linux / macOS</h3>
+            <h3 className="pt-2 text-lg font-semibold tracking-tight">Linux / macOS</h3>
             <CodeBlock code={`export ANTHROPIC_BASE_URL="${GATEWAY_URL}"
 export ANTHROPIC_API_KEY="YOUR_MILO_API_KEY"
 export ANTHROPIC_MODEL="${model}"
 claude`} />
-            <h3 className="text-xl font-semibold">Windows PowerShell</h3>
+            <h3 className="pt-2 text-lg font-semibold tracking-tight">Windows PowerShell</h3>
             <CodeBlock language="powershell" code={`$env:ANTHROPIC_BASE_URL = "${GATEWAY_URL}"
 $env:ANTHROPIC_API_KEY = "YOUR_MILO_API_KEY"
 $env:ANTHROPIC_MODEL = "${model}"
 claude`} />
-            <p className="text-sm text-muted-foreground">Do not add <code>/v1</code> to ANTHROPIC_BASE_URL. Do not set both ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN.</p>
+            <p className="text-sm text-muted-foreground">Do not add <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[13px] text-foreground">/v1</code> to ANTHROPIC_BASE_URL. Do not set both ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN.</p>
           </section>
 
-          <section id="opencode" className="space-y-4">
-            <h2 className="text-3xl font-semibold">OpenCode setup</h2>
-            <p className="text-muted-foreground">OpenCode v1 custom-provider format. Check <code>opencode --version</code>; newer major versions may use a different schema.</p>
+          <section id="opencode" className="scroll-mt-24 space-y-4">
+            <h2 className="border-t border-dashed border-border pt-10 text-[28px] font-bold tracking-tight">OpenCode setup</h2>
+            <p className="text-muted-foreground">OpenCode v1 custom-provider format. Check <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[13px] text-foreground">opencode --version</code>; newer major versions may use a different schema.</p>
             <CodeBlock language="json" code={`{
   "$schema": "https://opencode.ai/config.json",
   "provider": {
@@ -145,8 +144,8 @@ claude`} />
 opencode`} />
           </section>
 
-          <section id="errors" className="space-y-4">
-            <h2 className="text-3xl font-semibold">Error codes</h2>
+          <section id="errors" className="scroll-mt-24 space-y-4">
+            <h2 className="border-t border-dashed border-border pt-10 text-[28px] font-bold tracking-tight">Error codes</h2>
             <div className="grid gap-3 md:grid-cols-2">
               {[
                 ["invalid_api_key", "The MILO key is missing, wrong, expired, or revoked."],
@@ -161,9 +160,9 @@ opencode`} />
             </div>
           </section>
 
-          <section id="troubleshooting" className="space-y-4">
-            <h2 className="text-3xl font-semibold">Troubleshooting</h2>
-            <ul className="list-disc space-y-2 pl-6 text-muted-foreground">
+          <section id="troubleshooting" className="scroll-mt-24 space-y-4">
+            <h2 className="border-t border-dashed border-border pt-10 text-[28px] font-bold tracking-tight">Troubleshooting</h2>
+            <ul className="list-disc space-y-2.5 pl-6 leading-7 text-muted-foreground marker:text-primary">
               <li>Empty catalog: sign in as admin and sync NVIDIA models.</li>
               <li>401: check the MILO key, not the NVIDIA key.</li>
               <li>Claude Code cannot use tools: choose a tool-verified model.</li>
