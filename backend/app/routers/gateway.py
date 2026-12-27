@@ -57,7 +57,7 @@ MODEL_ALIASES = {
     "claude-sonnet-5-thinking": "nvidia/nemotron-3.5-lightning-30b-a3b",
     "claude-opus-5-thinking": "qwen/qwen4-35b-a3b",
     "claude-sonnet-5-vl": "nvidia/nemotron-3.5-super-vl-120b-a12b",
-    "claude-sonnet-5-glm": "z-ai/glm-4.5-air:free",
+    "claude-sonnet-5-glm": "z-ai/glm-5.3:free",
     "claude-sonnet-5-gemini": "gemini-3.8-flash",
 }
 
