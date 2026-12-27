@@ -103,13 +103,22 @@ def _record(db: Session, request: Request, key: APIKey | None, model_id: str, pr
 
 @router.get("/v1/models")
 def openai_models(request: Request, db: Session = Depends(get_db)):
-    key = authenticate_api_key(request, db)
+    # Catalog is public (same data as /api/models) so client model discovery
+    # (e.g. Claude Desktop) works before/without a key; a valid key still
+    # narrows the list to its allowed models. Inference stays key-gated.
+    try:
+        key = authenticate_api_key(request, db)
+    except GatewayError:
+        key = None
     query = select(AIModel).where(AIModel.is_active.is_(True)).order_by(AIModel.model_id)
-    if key.allowed_models:
+    if key is not None and key.allowed_models:
         query = query.where(AIModel.model_id.in_(key.allowed_models))
     models = db.scalars(query).all()
     return {
         "object": "list",
+        "has_more": False,
+        "first_id": models[0].model_id if models else None,
+        "last_id": models[-1].model_id if models else None,
         "data": [
             {
                 "id": model.model_id,
