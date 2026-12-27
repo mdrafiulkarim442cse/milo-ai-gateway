@@ -48,6 +48,9 @@ MODEL_ALIASES = {
     "claude-sonnet-5": "nvidia/nemotron-3.5-lightning-30b-a3b",
     "claude-opus-5": "qwen/qwen4-35b-a3b",
     "claude-haiku-5": "poolside/laguna-xs-2.1",
+    # Same models with thinking left on (suffix -thinking).
+    "claude-sonnet-5-thinking": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "claude-opus-5-thinking": "qwen/qwen4-35b-a3b",
 }
 
 
@@ -248,7 +251,7 @@ async def chat_completions(payload: OpenAIChatRequest, request: Request, db: Ses
         raw = payload.model_dump(exclude_none=True)
         provider_payload = {k: v for k, v in raw.items() if k in OPENAI_PASSTHROUGH}
         provider_payload["model"] = model.model_id
-        provider_payload.setdefault("chat_template_kwargs", {"enable_thinking": False})
+        provider_payload.setdefault("chat_template_kwargs", {"enable_thinking": payload.model.endswith("-thinking")})
         _check_compatibility(
             model,
             stream=payload.stream,
@@ -291,7 +294,7 @@ async def anthropic_messages(payload: AnthropicMessageRequest, request: Request,
         )
         provider_payload = anthropic_to_openai(raw)
         provider_payload["model"] = model.model_id
-        provider_payload.setdefault("chat_template_kwargs", {"enable_thinking": False})
+        provider_payload.setdefault("chat_template_kwargs", {"enable_thinking": payload.model.endswith("-thinking")})
         provider = _provider(request, model)
         if payload.stream:
             provider_payload["stream_options"] = {"include_usage": True}
