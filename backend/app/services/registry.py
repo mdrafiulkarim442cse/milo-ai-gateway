@@ -11,14 +11,22 @@ settings = get_settings()
 REGISTRY_PATH = Path(__file__).resolve().parents[1] / "model_registry.json"
 
 
-def ensure_provider(db: Session) -> Provider:
-    provider = db.scalar(select(Provider).where(Provider.slug == "nvidia"))
+PROVIDER_NAMES = {
+    "nvidia": "NVIDIA NIM / API Catalog",
+    "openrouter": "OpenRouter",
+    "google": "Google AI Studio",
+}
+
+
+def ensure_provider(db: Session, slug: str = "nvidia") -> Provider:
+    config = settings.provider_config(slug)
+    provider = db.scalar(select(Provider).where(Provider.slug == slug))
     if not provider:
         provider = Provider(
-            slug="nvidia",
-            name="NVIDIA NIM / API Catalog",
-            base_url=settings.nvidia_base_url,
-            api_key_env_var="NVIDIA_API_KEY",
+            slug=slug,
+            name=PROVIDER_NAMES.get(slug, config["name"]),
+            base_url=config["base_url"],
+            api_key_env_var=config["env_var"],
             config={"protocol": "openai-compatible"},
         )
         db.add(provider)
@@ -28,13 +36,15 @@ def ensure_provider(db: Session) -> Provider:
 
 
 def seed_registry(db: Session) -> None:
-    provider = ensure_provider(db)
     payload = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    providers = {slug: ensure_provider(db, slug) for slug in PROVIDER_NAMES}
     for item in payload.get("models", []):
-        existing = db.scalar(
-            select(AIModel).where(AIModel.provider_id == provider.id, AIModel.model_id == item["model_id"])
-        )
+        provider = providers.get(item.get("provider", "nvidia"), providers["nvidia"])
+        # Look up by model_id alone so a registry entry can move a model to
+        # another provider on an existing database.
+        existing = db.scalar(select(AIModel).where(AIModel.model_id == item["model_id"]))
         if existing:
+            existing.provider_id = provider.id
             # Registry capability corrections apply to existing rows too.
             if item.get("status") == "disabled":
                 existing.is_active = False
@@ -90,6 +100,8 @@ async def sync_models(db: Session, provider_client: NvidiaProvider | None = None
         if supports_vision is None and model_type in {"vlm", "vision", "multimodal"}:
             supports_vision = True
         metadata = {k: v for k, v in item.items() if k not in {"id"}}
+        if model and model.status == "disabled":
+            continue
         if not model:
             model = AIModel(
                 provider_id=provider.id,

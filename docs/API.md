@@ -134,3 +134,22 @@ Common codes: `invalid_api_key`, `revoked_api_key`, `expired_api_key`,
 `vision_not_verified`, `provider_not_configured`,
 `provider_authentication_error`, `provider_rate_limited`,
 `provider_timeout`, `rate_limit_exceeded`.
+
+
+## Providers
+
+Models route to their own provider only — no key rotation or cross-provider
+fallback. Configure keys in the backend environment:
+
+| Provider | Env var | Base URL |
+| --- | --- | --- |
+| NVIDIA NIM | `NVIDIA_API_KEY` | `https://integrate.api.nvidia.com/v1` |
+| OpenRouter | `OPENROUTER_API_KEY` | `https://openrouter.ai/api/v1` |
+| Google AI Studio | `GOOGLE_AI_API_KEY` | `https://generativelanguage.googleapis.com/v1beta/openai` |
+
+Seeded extra models: OpenRouter free (`z-ai/glm-4.5-air:free`,
+`deepseek/deepseek-chat-v3-0324:free`, `qwen/qwen3-coder:free`) and Google
+(`gemini-3.8-flash`, `gemini-3.5-flash-lite`). Capabilities are unknown until
+verified (tool calling is rejected until then). If a provider key is missing,
+requests to its models return `503 provider_not_configured` naming the env
+var. Claude aliases: `claude-sonnet-5-glm`, `claude-sonnet-5-gemini`.

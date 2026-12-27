@@ -30,6 +30,10 @@ class Settings(BaseSettings):
 
     nvidia_api_key: str | None = None
     nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
+    openrouter_api_key: str | None = None
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    google_ai_api_key: str | None = None
+    google_ai_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
     provider_timeout_seconds: float = 120.0
     provider_max_retries: int = 2
     sync_models_on_startup: bool = False
@@ -53,7 +57,7 @@ class Settings(BaseSettings):
             return "postgresql+psycopg://" + value[len("postgresql://"):]
         return value
 
-    @field_validator("nvidia_base_url", "frontend_url")
+    @field_validator("nvidia_base_url", "openrouter_base_url", "google_ai_base_url", "frontend_url")
     @classmethod
     def strip_slash(cls, value: str) -> str:
         return value.rstrip("/")
@@ -64,6 +68,17 @@ class Settings(BaseSettings):
         if client_id and client_secret:
             return client_id, client_secret
         return None
+
+    def provider_config(self, slug: str) -> dict:
+        """Base URL + credential for a model provider. Keys stay backend-only;
+        each provider has exactly one key — no rotation or fallback."""
+        providers = {
+            "nvidia": ("NVIDIA", self.nvidia_base_url, self.nvidia_api_key, "NVIDIA_API_KEY"),
+            "openrouter": ("OpenRouter", self.openrouter_base_url, self.openrouter_api_key, "OPENROUTER_API_KEY"),
+            "google": ("Google AI Studio", self.google_ai_base_url, self.google_ai_api_key, "GOOGLE_AI_API_KEY"),
+        }
+        name, base_url, api_key, env_var = providers.get(slug, providers["nvidia"])
+        return {"slug": slug, "name": name, "base_url": base_url, "api_key": api_key, "env_var": env_var}
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -12,7 +12,7 @@ from ..deps import authenticate_api_key
 from ..errors import GatewayError
 from ..models import AIModel, APIKey
 from ..schemas import AnthropicMessageRequest, OpenAIChatRequest
-from ..services.provider import NvidiaProvider
+from ..services.provider import OpenAICompatibleProvider
 from ..services.translation import (
     AnthropicStreamTranslator,
     anthropic_has_image,
@@ -35,9 +35,14 @@ OPENAI_PASSTHROUGH = {
 }
 
 
-def _provider(request: Request, model: AIModel) -> NvidiaProvider:
-    return NvidiaProvider(
-        base_url=model.provider.base_url if model.provider else settings.nvidia_base_url,
+def _provider(request: Request, model: AIModel) -> OpenAICompatibleProvider:
+    # Route by the model's provider: its base URL and its own env-var key.
+    # A missing key raises a clear 503 naming that provider; MILO never
+    # falls back to another provider or key.
+    slug = model.provider.slug if model.provider else "nvidia"
+    return OpenAICompatibleProvider.for_slug(
+        slug,
+        base_url=model.provider.base_url if model.provider else None,
         transport=getattr(request.app.state, "provider_transport", None),
     )
 
@@ -52,6 +57,8 @@ MODEL_ALIASES = {
     "claude-sonnet-5-thinking": "nvidia/nemotron-3.5-lightning-30b-a3b",
     "claude-opus-5-thinking": "qwen/qwen4-35b-a3b",
     "claude-sonnet-5-vl": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "claude-sonnet-5-glm": "z-ai/glm-4.5-air:free",
+    "claude-sonnet-5-gemini": "gemini-3.8-flash",
 }
 
 
@@ -66,11 +73,12 @@ def _resolve_model(db: Session, key: APIKey, model_id: str) -> AIModel:
         raise GatewayError(
             404,
             "model_not_found",
-            "Model is not in the active MILO catalog. Check GET /v1/models or sync the NVIDIA catalog.",
+            "Model is not in the active MILO catalog. Check GET /v1/models.",
             "not_found_error",
         )
     if model.provider and not model.provider.is_active:
-        raise GatewayError(503, "provider_disabled", "The NVIDIA provider is disabled by an administrator.", "api_error")
+        raise GatewayError(503, "provider_disabled",
+                           f"The {model.provider.slug} provider is disabled by an administrator.", "api_error")
     return model
 
 
@@ -252,7 +260,8 @@ async def chat_completions(payload: OpenAIChatRequest, request: Request, db: Ses
         raw = payload.model_dump(exclude_none=True)
         provider_payload = {k: v for k, v in raw.items() if k in OPENAI_PASSTHROUGH}
         provider_payload["model"] = model.model_id
-        provider_payload.setdefault("chat_template_kwargs", {"enable_thinking": payload.model.endswith("-thinking")})
+        if (model.provider.slug if model.provider else "nvidia") == "nvidia":
+            provider_payload.setdefault("chat_template_kwargs", {"enable_thinking": payload.model.endswith("-thinking")})
         _check_compatibility(
             model,
             stream=payload.stream,
@@ -263,7 +272,8 @@ async def chat_completions(payload: OpenAIChatRequest, request: Request, db: Ses
         provider = _provider(request, model)
         if payload.stream:
             client_requested_usage = bool((payload.stream_options or {}).get("include_usage")) if hasattr(payload, "stream_options") else False
-            provider_payload["stream_options"] = {"include_usage": True}
+            if (model.provider.slug if model.provider else "nvidia") != "google":
+                provider_payload["stream_options"] = {"include_usage": True}
             client, response = await provider.open_chat_stream(provider_payload)
             return StreamingResponse(
                 _stream_openai(request, key.id, payload.model, provider_payload, client, response, started, client_requested_usage),
@@ -298,10 +308,12 @@ async def anthropic_messages(payload: AnthropicMessageRequest, request: Request,
         thinking_on = payload.model.endswith("-thinking") or (
             isinstance(raw.get("thinking"), dict) and raw["thinking"].get("type") == "enabled"
         )
-        provider_payload.setdefault("chat_template_kwargs", {"enable_thinking": thinking_on})
+        if (model.provider.slug if model.provider else "nvidia") == "nvidia":
+            provider_payload.setdefault("chat_template_kwargs", {"enable_thinking": thinking_on})
         provider = _provider(request, model)
         if payload.stream:
-            provider_payload["stream_options"] = {"include_usage": True}
+            if (model.provider.slug if model.provider else "nvidia") != "google":
+                provider_payload["stream_options"] = {"include_usage": True}
             client, response = await provider.open_chat_stream(provider_payload)
             return StreamingResponse(
                 _stream_anthropic(request, key.id, payload.model, client, response, started),
