@@ -107,7 +107,8 @@
       "display_name": "Gemini 3.5 Flash-Lite",
       "provider": "google",
       "status": "listed",
-      "supports_streaming": true
+      "supports_streaming": true,
+      "supports_tools": true
     },
     {
       "model_id": "z-ai/glm-5.3:free",
@@ -135,7 +136,7 @@
       "provider": "openrouter",
       "context_window": 262144,
       "supports_streaming": true,
-      "supports_tools": null,
+      "supports_tools": true,
       "supports_vision": null,
       "status": "active"
     }
