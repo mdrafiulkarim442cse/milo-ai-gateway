@@ -35,6 +35,10 @@ def seed_registry(db: Session) -> None:
             select(AIModel).where(AIModel.provider_id == provider.id, AIModel.model_id == item["model_id"])
         )
         if existing:
+            # Registry capability corrections apply to existing rows too.
+            for field in ("supports_tools", "supports_streaming", "supports_vision"):
+                if item.get(field) is not None:
+                    setattr(existing, field, item[field])
             continue
         db.add(
             AIModel(

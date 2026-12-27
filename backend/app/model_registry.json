@@ -1,17 +1,78 @@
 {
   "source": "NVIDIA API Catalog GET /v1/models checked 2026-12-27; capabilities are unknown unless the provider response stated them. Run admin model sync before relying on this list.",
   "models": [
-    {"model_id": "moonshotai/kimi-k3.1-pro", "display_name": "Kimi K3.1 Pro", "context_length": 1048576, "supports_tools": true, "supports_vision": true, "status": "listed"},
-    {"model_id": "qwen/qwen4-35b-a3b", "display_name": "Qwen4 35B A3B", "context_length": 1048576, "supports_tools": true, "supports_vision": true, "status": "listed"},
-    {"model_id": "z-ai/glm-5.3-flash", "display_name": "GLM-5.3 Flash", "status": "listed"},
-    {"model_id": "minimaxai/minimax-m3.1-flash", "display_name": "MiniMax M3.1 Flash", "status": "listed"},
-    {"model_id": "nvidia/nemotron-3-ultra-550b-a55b", "display_name": "Nemotron 3 Ultra 550B A55B", "status": "listed"},
-    {"model_id": "nvidia/nemotron-3.5-lightning-30b-a3b", "display_name": "Nemotron 3.5 Lightning 30B A3B", "status": "listed"},
-    {"model_id": "nvidia/nemotron-3.5-super-vl-120b-a12b", "display_name": "Nemotron 3.5 Super VL 120B A12B", "status": "listed"},
-    {"model_id": "google/gemma-3-12b-it", "display_name": "Gemma 3 12B IT", "status": "listed"},
-    {"model_id": "google/gemma-3-4b-it", "display_name": "Gemma 3 4B IT", "status": "listed"},
-    {"model_id": "poolside/laguna-xs-2.1", "display_name": "Laguna XS 2.1", "status": "listed"},
-    {"model_id": "stepfun-ai/step-5-preview", "display_name": "Step 5 Preview", "status": "listed"},
-    {"model_id": "nvidia/cosmos-reason2-8b", "display_name": "Cosmos Reason2 8B", "status": "listed"}
+    {
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "display_name": "Kimi K3.1 Pro",
+      "context_length": 1048576,
+      "supports_tools": true,
+      "supports_vision": true,
+      "status": "listed"
+    },
+    {
+      "model_id": "qwen/qwen4-35b-a3b",
+      "display_name": "Qwen4 35B A3B",
+      "context_length": 1048576,
+      "supports_tools": true,
+      "supports_vision": true,
+      "status": "listed",
+      "supports_streaming": true
+    },
+    {
+      "model_id": "z-ai/glm-5.3-flash",
+      "display_name": "GLM-5.3 Flash",
+      "status": "listed"
+    },
+    {
+      "model_id": "minimaxai/minimax-m3.1-flash",
+      "display_name": "MiniMax M3.1 Flash",
+      "status": "listed"
+    },
+    {
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "display_name": "Nemotron 3 Ultra 550B A55B",
+      "status": "listed"
+    },
+    {
+      "model_id": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "display_name": "Nemotron 3.5 Lightning 30B A3B",
+      "status": "listed",
+      "supports_tools": true,
+      "supports_streaming": true
+    },
+    {
+      "model_id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "display_name": "Nemotron 3.5 Super VL 120B A12B",
+      "status": "listed",
+      "supports_tools": true,
+      "supports_streaming": true
+    },
+    {
+      "model_id": "google/gemma-3-12b-it",
+      "display_name": "Gemma 3 12B IT",
+      "status": "listed"
+    },
+    {
+      "model_id": "google/gemma-3-4b-it",
+      "display_name": "Gemma 3 4B IT",
+      "status": "listed"
+    },
+    {
+      "model_id": "poolside/laguna-xs-2.1",
+      "display_name": "Laguna XS 2.1",
+      "status": "listed",
+      "supports_tools": true,
+      "supports_streaming": true
+    },
+    {
+      "model_id": "stepfun-ai/step-5-preview",
+      "display_name": "Step 5 Preview",
+      "status": "listed"
+    },
+    {
+      "model_id": "nvidia/cosmos-reason2-8b",
+      "display_name": "Cosmos Reason2 8B",
+      "status": "listed"
+    }
   ]
 }
