@@ -16,6 +16,18 @@ class Settings(BaseSettings):
     allow_first_user_admin: bool = True
     bootstrap_admin_email: str | None = None
 
+    # Social login (all optional; a provider is enabled only when both its
+    # client id and secret are set). See docs/OAUTH.md.
+    frontend_url: str = "https://milo-ai-gateway-three.vercel.app"
+    google_client_id: str | None = None
+    google_client_secret: str | None = None
+    facebook_client_id: str | None = None
+    facebook_client_secret: str | None = None
+    instagram_client_id: str | None = None
+    instagram_client_secret: str | None = None
+    x_client_id: str | None = None
+    x_client_secret: str | None = None
+
     nvidia_api_key: str | None = None
     nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
     provider_timeout_seconds: float = 120.0
@@ -41,10 +53,17 @@ class Settings(BaseSettings):
             return "postgresql+psycopg://" + value[len("postgresql://"):]
         return value
 
-    @field_validator("nvidia_base_url")
+    @field_validator("nvidia_base_url", "frontend_url")
     @classmethod
     def strip_slash(cls, value: str) -> str:
         return value.rstrip("/")
+
+    def oauth_credentials(self, provider: str) -> tuple[str, str] | None:
+        client_id = getattr(self, f"{provider}_client_id", None)
+        client_secret = getattr(self, f"{provider}_client_secret", None)
+        if client_id and client_secret:
+            return client_id, client_secret
+        return None
 
     @property
     def cors_origin_list(self) -> list[str]:

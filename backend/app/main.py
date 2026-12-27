@@ -23,6 +23,22 @@ async def lifespan(app: FastAPI):
     # Local/dev convenience. Production should run Alembic migrations;
     # create_all is harmless when tables already exist.
     Base.metadata.create_all(bind=engine)
+    # create_all does not alter existing tables; add the OAuth columns to a
+    # pre-existing users table (idempotent, Postgres + SQLite).
+    with engine.begin() as conn:
+        if engine.dialect.name == "postgresql":
+            conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS oauth_provider VARCHAR(32)"))
+            conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS oauth_subject VARCHAR(255)"))
+            conn.execute(text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS uq_users_oauth_identity "
+                "ON users (oauth_provider, oauth_subject)"
+            ))
+        else:
+            cols = {row[1] for row in conn.execute(text("PRAGMA table_info(users)"))}
+            if "oauth_provider" not in cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN oauth_provider VARCHAR(32)"))
+            if "oauth_subject" not in cols:
+                conn.execute(text("ALTER TABLE users ADD COLUMN oauth_subject VARCHAR(255)"))
     with SessionLocal() as db:
         seed_registry(db)
         if settings.sync_models_on_startup:

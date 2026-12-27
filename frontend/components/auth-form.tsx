@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { FormEvent, Suspense, useState } from "react";
+import { SocialLogin } from "@/components/social-login";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { apiFetch } from "@/lib/api";
 
-export function AuthForm({ mode }: { mode: "login" | "register" }) {
+function AuthFormInner({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
-  const [error, setError] = useState("");
+  const searchParams = useSearchParams();
+  const [error, setError] = useState(searchParams.get("error") ?? "");
   const [loading, setLoading] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,7 +51,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               : "Sign in to manage keys, models, and usage."}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          <SocialLogin mode={mode} />
           <form onSubmit={submit} className="space-y-4">
             {mode === "register" && <Input name="full_name" placeholder="Full name" autoComplete="name" />}
             <Input name="email" type="email" placeholder="Email" required autoComplete="email" />
@@ -63,5 +66,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         </CardContent>
       </Card>
     </main>
+  );
+}
+
+export function AuthForm({ mode }: { mode: "login" | "register" }) {
+  return (
+    <Suspense>
+      <AuthFormInner mode={mode} />
+    </Suspense>
   );
 }

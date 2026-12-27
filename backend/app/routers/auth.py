@@ -1,7 +1,12 @@
+import secrets
 from datetime import datetime, timezone
+from urllib.parse import quote
+
 from fastapi import APIRouter, Depends, Request, Response
+from fastapi.responses import RedirectResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+
 from ..config import get_settings
 from ..database import get_db
 from ..deps import check_rate_limit, get_current_user
@@ -9,6 +14,7 @@ from ..errors import GatewayError
 from ..models import User
 from ..schemas import AuthResponse, LoginRequest, RegisterRequest, UserOut
 from ..security import create_access_token, hash_password, verify_password
+from ..services import oauth as oauth_service
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 settings = get_settings()
@@ -86,3 +92,104 @@ def logout(response: Response, user: User = Depends(get_current_user), db: Sessi
         samesite="none" if settings.cookie_secure else "lax",
     )
     return {"ok": True}
+
+
+def _is_admin_for_new_user(db: Session, email: str) -> bool:
+    user_count = db.scalar(select(func.count(User.id))) or 0
+    return bool(
+        (settings.bootstrap_admin_email and email == settings.bootstrap_admin_email.lower())
+        or (settings.allow_first_user_admin and user_count == 0)
+    )
+
+
+def _find_or_create_oauth_user(db: Session, profile: oauth_service.OAuthProfile) -> User:
+    user = db.scalar(
+        select(User).where(
+            User.oauth_provider == profile.provider,
+            User.oauth_subject == profile.subject,
+        )
+    )
+    if user is None and profile.email and profile.email_verified:
+        # Link to the existing password account with the same verified email.
+        user = db.scalar(select(User).where(User.email == profile.email))
+    if user is None:
+        # Providers without an email (Instagram, sometimes X) get a stable
+        # placeholder so the unique-email schema holds; identity is the
+        # provider + subject pair above.
+        email = profile.email if (profile.email and profile.email_verified) else (
+            f"{profile.provider}_{profile.subject}@oauth.milo.local"
+        )
+        user = User(
+            email=email,
+            full_name=profile.full_name,
+            # Random unusable password: OAuth users sign in via the provider.
+            password_hash=hash_password(secrets.token_urlsafe(48)),
+            role="admin" if _is_admin_for_new_user(db, email) else "user",
+            is_active=True,
+            oauth_provider=profile.provider,
+            oauth_subject=profile.subject,
+        )
+        db.add(user)
+    else:
+        user.oauth_provider = profile.provider
+        user.oauth_subject = profile.subject
+        if not user.full_name and profile.full_name:
+            user.full_name = profile.full_name
+    if not user.is_active:
+        raise GatewayError(403, "user_inactive", "This account is inactive.", "permission_error")
+    user.last_login_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+def _callback_uri(request: Request, provider: str) -> str:
+    return str(request.url_for("oauth_callback", provider=provider))
+
+
+@router.get("/oauth/providers")
+def oauth_providers():
+    """Which social-login providers are configured (drives the buttons)."""
+    return {"providers": oauth_service.configured_providers()}
+
+
+@router.get("/oauth/{provider}/start")
+def oauth_start(provider: str, request: Request):
+    check_rate_limit(
+        f"auth:{request.client.host if request.client else 'unknown'}",
+        settings.auth_rate_limit_per_minute,
+    )
+    spec = oauth_service.get_spec(provider)
+    url = oauth_service.build_authorize_url(spec, _callback_uri(request, provider))
+    return RedirectResponse(url, status_code=302)
+
+
+@router.get("/oauth/{provider}/callback", name="oauth_callback")
+async def oauth_callback(
+    provider: str,
+    request: Request,
+    code: str | None = None,
+    state: str | None = None,
+    error: str | None = None,
+    db: Session = Depends(get_db),
+):
+    spec = oauth_service.get_spec(provider)
+    if error or not code:
+        message = quote(f"{spec.label} sign-in was cancelled or denied.")
+        return RedirectResponse(f"{settings.frontend_url}/login?error={message}", status_code=302)
+    try:
+        profile = await oauth_service.complete_flow(
+            spec,
+            code,
+            state,
+            _callback_uri(request, provider),
+            transport=getattr(request.app.state, "oauth_transport", None),
+        )
+        user = _find_or_create_oauth_user(db, profile)
+    except GatewayError as exc:
+        return RedirectResponse(
+            f"{settings.frontend_url}/login?error={quote(exc.message)}", status_code=302
+        )
+    response = RedirectResponse(f"{settings.frontend_url}/dashboard", status_code=302)
+    _set_cookie(response, create_access_token(user))
+    return response

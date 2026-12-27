@@ -17,9 +17,17 @@ class TimestampMixin:
 
 class User(Base, TimestampMixin):
     __tablename__ = "users"
+    __table_args__ = (
+        UniqueConstraint("oauth_provider", "oauth_subject", name="uq_user_oauth_identity"),
+    )
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
     full_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    # Social-login identity (provider slug + provider-side user id). Existing
+    # databases need an Alembic migration to add these columns; create_all
+    # only covers fresh databases. See docs/OAUTH.md.
+    oauth_provider: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
+    oauth_subject: Mapped[str | None] = mapped_column(String(200), nullable=True)
     password_hash: Mapped[str] = mapped_column(Text)
     role: Mapped[str] = mapped_column(String(32), default="user", index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
