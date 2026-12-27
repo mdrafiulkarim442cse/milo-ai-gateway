@@ -42,7 +42,17 @@ def _provider(request: Request, model: AIModel) -> NvidiaProvider:
     )
 
 
+# Claude Desktop only accepts Anthropic-looking model IDs in its picker, so
+# these aliases route to the best verified MILO models behind the scenes.
+MODEL_ALIASES = {
+    "claude-sonnet-5": "moonshotai/kimi-k3.1-pro",
+    "claude-opus-5": "moonshotai/kimi-k3.1-pro",
+    "claude-haiku-5": "qwen/qwen4-35b-a3b",
+}
+
+
 def _resolve_model(db: Session, key: APIKey, model_id: str) -> AIModel:
+    model_id = MODEL_ALIASES.get(model_id, model_id)
     if key.allowed_models and model_id not in key.allowed_models:
         raise GatewayError(403, "model_not_allowed", "This API key is not allowed to use that model.", "permission_error")
     model = db.scalar(
