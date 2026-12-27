@@ -99,7 +99,7 @@
       "model_id": "gemini-3.8-flash",
       "display_name": "Gemini 3.8 Flash",
       "provider": "google",
-      "status": "listed",
+      "status": "disabled",
       "supports_streaming": true
     },
     {
@@ -117,7 +117,7 @@
       "supports_streaming": true,
       "supports_tools": null,
       "supports_vision": null,
-      "status": "active"
+      "status": "disabled"
     },
     {
       "model_id": "nvidia/nemotron-3-ultra-550b-a55b:free",
@@ -127,7 +127,7 @@
       "supports_streaming": true,
       "supports_tools": null,
       "supports_vision": null,
-      "status": "active"
+      "status": "disabled"
     },
     {
       "model_id": "google/gemma-4-31b-it:free",
