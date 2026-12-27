@@ -29,6 +29,18 @@ class Settings(BaseSettings):
     auth_rate_limit_per_minute: int = 20
     max_request_bytes: int = 10 * 1024 * 1024
 
+    @field_validator("database_url")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        # Managed Postgres providers (Neon, Vercel) hand out postgres:// or
+        # postgresql:// URLs; SQLAlchemy would pick psycopg2, but we ship
+        # psycopg3, so pin the driver explicitly.
+        if value.startswith("postgres://"):
+            return "postgresql+psycopg://" + value[len("postgres://"):]
+        if value.startswith("postgresql://"):
+            return "postgresql+psycopg://" + value[len("postgresql://"):]
+        return value
+
     @field_validator("nvidia_base_url")
     @classmethod
     def strip_slash(cls, value: str) -> str:
