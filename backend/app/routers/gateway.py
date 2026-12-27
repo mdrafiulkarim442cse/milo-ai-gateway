@@ -113,6 +113,9 @@ def openai_models(request: Request, db: Session = Depends(get_db)):
         "data": [
             {
                 "id": model.model_id,
+                "type": "model",
+                "display_name": model.display_name or model.model_id,
+                "created_at": model.created_at.isoformat() if model.created_at else None,
                 "object": "model",
                 "created": int(model.created_at.timestamp()) if model.created_at else 0,
                 "owned_by": model.provider.slug if model.provider else "nvidia",
