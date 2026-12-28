@@ -54,15 +54,15 @@ function AuthFormInner({ mode }: { mode: "login" | "register" }) {
     }
   }
   return (
-    <main className="flex min-h-screen flex-col bg-muted/40">
-      <header className="flex items-center justify-between px-4 py-4 sm:px-6">
+    <main className="relative flex min-h-screen flex-col overflow-hidden bg-muted/40"><div className="hero-wash pointer-events-none absolute inset-0" aria-hidden /><div className="orb orb-a" aria-hidden /><div className="orb orb-b" aria-hidden /><div className="dot-grid pointer-events-none absolute inset-0" aria-hidden />
+      <header className="relative flex items-center justify-between px-4 py-4 sm:px-6">
         <Logo />
         <ThemeToggle />
       </header>
-      <div className="flex flex-1 items-start justify-center px-4 pb-16 pt-8 sm:pt-14">
+      <div className="relative flex flex-1 items-start justify-center px-4 pb-16 pt-8 sm:pt-14">
         <div className="reveal w-full max-w-[400px]">
-          <div className="rounded-lg border border-border bg-card p-6 shadow-card sm:p-8">
-            <h1 className="text-xl font-semibold tracking-tight">
+          <div className="glow-card pop-in rounded-2xl border border-border bg-card/95 p-6 shadow-xl shadow-black/5 backdrop-blur sm:p-8">
+            <h1 className="font-display text-[26px] font-medium tracking-tight">
               {mode === "login" ? "Log in to MILO" : "Create your account"}
             </h1>
             <p className="mt-1.5 text-sm text-muted-foreground">
@@ -90,7 +90,7 @@ function AuthFormInner({ mode }: { mode: "login" | "register" }) {
                 hint={mode === "register" ? "At least 10 characters." : undefined}
               />
               {error && (
-                <p role="alert" className="rounded-md border border-danger/30 bg-danger-bg px-3.5 py-2.5 text-sm text-danger">
+                <p role="alert" className="shake toast-in rounded-md border border-danger/30 bg-danger-bg px-3.5 py-2.5 text-sm text-danger">
                   {error}
                 </p>
               )}

@@ -16,7 +16,7 @@ export const TableBody = React.forwardRef<HTMLTableSectionElement, React.HTMLAtt
 ));
 TableBody.displayName = "TableBody";
 export const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(({ className, ...props }, ref) => (
-  <tr ref={ref} className={cn("border-b border-border transition-colors duration-150 hover:bg-muted/50", className)} {...props} />
+  <tr ref={ref} className={cn("border-b border-border transition-[background-color,box-shadow] duration-200 hover:bg-muted/50 hover:shadow-[inset_3px_0_0_hsl(var(--primary))]", className)} {...props} />
 ));
 TableRow.displayName = "TableRow";
 export const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<HTMLTableCellElement>>(({ className, ...props }, ref) => (

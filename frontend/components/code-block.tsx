@@ -17,9 +17,9 @@ export function CodeBlock({
 }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className={cn("overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-100 shadow-card", className)}>
+    <div className={cn("overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-100 shadow-card", className)}>
       <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2">
-        <span className="truncate font-mono text-xs text-zinc-400">{title ?? language}</span>
+        <span className="flex items-center gap-2 truncate font-mono text-xs text-zinc-400"><span className="flex gap-1.5" aria-hidden><i className="size-2.5 rounded-full bg-zinc-700" /><i className="size-2.5 rounded-full bg-zinc-700" /><i className="size-2.5 rounded-full bg-emerald-500/80" /></span>{title ?? language}</span>
         <button
           type="button"
           aria-label="Copy code"
@@ -30,7 +30,7 @@ export function CodeBlock({
             setTimeout(() => setCopied(false), 1500);
           }}
         >
-          {copied ? <Check className="size-3.5 text-emerald-400" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
+          {copied ? <Check className="pop-in size-3.5 text-emerald-400" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
           {copied ? "Copied" : "Copy"}
         </button>
       </div>

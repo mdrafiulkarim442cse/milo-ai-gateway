@@ -59,8 +59,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
+                data-active={active}
                 className={cn(
-                  "flex shrink-0 items-center gap-2.5 rounded-md px-2.5 py-2 text-base font-medium transition-all duration-200",
+                  "nav-link flex shrink-0 items-center gap-2.5 rounded-md px-2.5 py-2 text-base font-medium transition-all duration-300 hover:translate-x-0.5",
                   active
                     ? "bg-muted text-foreground"
                     : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
@@ -79,7 +80,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </nav>
         <div className="mt-auto hidden border-t border-border p-3 lg:block">
           <div className="flex items-center gap-2.5 px-1.5 py-1">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold text-foreground" aria-hidden>
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-semibold text-primary transition-transform duration-500 hover:scale-110" aria-hidden>
               {initials || "M"}
             </span>
             <div className="min-w-0 flex-1">
@@ -129,7 +130,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </button>
         </header>
         <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <div className="fade-in mx-auto max-w-6xl">{children}</div>
+          <div key={pathname} className="page-enter mx-auto max-w-6xl">{children}</div>
         </main>
       </div>
     </div>

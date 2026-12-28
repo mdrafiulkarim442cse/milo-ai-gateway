@@ -48,7 +48,7 @@ export default function KeysPage() {
       />
       {error && <ErrorBanner message={error} />}
       {created?.api_key && (
-        <Card className="border-primary/40">
+        <Card className="pop-in border-primary/40 shadow-lg shadow-primary/10">
           <CardHeader>
             <CardTitle>Copy your new key now</CardTitle>
             <CardDescription>MILO cannot show it again. Store it in a secret manager or environment variable.</CardDescription>
@@ -85,8 +85,8 @@ export default function KeysPage() {
         <Table>
           <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Prefix</TableHead><TableHead>Created</TableHead><TableHead>Last used</TableHead><TableHead>Requests</TableHead><TableHead>Tokens</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>
-            {keys.map((key) => (
-              <TableRow key={key.id}>
+            {keys.map((key, i) => (
+              <TableRow key={key.id} className="row-in" style={{ "--i": i } as React.CSSProperties}>
                 <TableCell className="font-medium">{key.name}</TableCell>
                 <TableCell className="font-mono text-xs">{key.prefix}…</TableCell>
                 <TableCell>{new Date(key.created_at).toLocaleDateString()}</TableCell>

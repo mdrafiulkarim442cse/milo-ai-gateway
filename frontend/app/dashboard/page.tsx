@@ -58,8 +58,8 @@ export default function DashboardPage() {
         actions={<Button asChild><Link href="/dashboard/keys">Create API key</Link></Button>}
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        {cards.map((card) => (
-          <Card key={card.label} className="hover-lift reveal">
+        {cards.map((card, i) => (
+          <Card key={card.label} className="hover-lift reveal" style={{ animationDelay: `${i * 80}ms` }}>
             <CardHeader className="p-4 pb-4">
               <CardDescription className="flex items-center justify-between text-sm">
                 {card.label}
@@ -76,9 +76,9 @@ export default function DashboardPage() {
           <CardContent>
             {data.daily_requests.length ? (
               <div className="flex h-48 items-end gap-2">
-                {data.daily_requests.map((row) => (
+                {data.daily_requests.map((row, i) => (
                   <div key={row.date} className="flex flex-1 flex-col items-center gap-2" title={`${row.date}: ${row.requests}`}>
-                    <div className="chart-bar w-full rounded-t-sm bg-primary/70 transition-colors duration-150 hover:bg-primary" style={{ height: `${Math.max(4, (row.requests / max) * 160)}px` }} />
+                    <div className="chart-bar w-full rounded-t-sm bg-primary/70 transition-colors duration-150 hover:bg-primary" style={{ height: `${Math.max(4, (row.requests / max) * 160)}px`, "--i": i } as React.CSSProperties} />
                     <span className="hidden text-[10px] text-muted-foreground xl:block">{row.date.slice(5)}</span>
                   </div>
                 ))}
@@ -99,8 +99,8 @@ export default function DashboardPage() {
             <Table>
               <TableHeader><TableRow><TableHead>Model</TableHead><TableHead>Protocol</TableHead><TableHead>Status</TableHead><TableHead>Tokens</TableHead><TableHead>Latency</TableHead></TableRow></TableHeader>
               <TableBody>
-                {data.recent_activity.map((row) => (
-                  <TableRow key={row.id}>
+                {data.recent_activity.map((row, i) => (
+                  <TableRow key={row.id} className="row-in" style={{ "--i": i } as React.CSSProperties}>
                     <TableCell className="max-w-56 truncate font-mono text-xs">{row.model_id}</TableCell>
                     <TableCell>{row.protocol}</TableCell>
                     <TableCell><Badge tone={row.status === "success" ? "success" : "danger"} dot>{row.status_code}</Badge></TableCell>

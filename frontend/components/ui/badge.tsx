@@ -20,13 +20,13 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-px text-xs font-medium",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-px text-xs font-medium transition-transform duration-300 hover:scale-105",
         tones[tone],
         className
       )}
       {...props}
     >
-      {dot && <span className="size-1.5 rounded-full bg-current" aria-hidden />}
+      {dot && <span className="live-dot size-1.5 rounded-full bg-current" aria-hidden />}
       {props.children}
     </span>
   );

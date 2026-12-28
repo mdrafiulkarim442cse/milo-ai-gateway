@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 export function LogoMark({ className }: { className?: string }) {
   return (
     <span
-      className={cn("grid size-7 shrink-0 place-items-center rounded-md bg-foreground text-background", className)}
+      className={cn("logo-mark grid size-7 shrink-0 place-items-center rounded-md bg-foreground text-background", className)}
       aria-hidden
     >
       <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">

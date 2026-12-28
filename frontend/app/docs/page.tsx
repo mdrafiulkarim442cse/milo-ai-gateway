@@ -5,6 +5,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { GATEWAY_URL } from "@/lib/api";
+import { ScrollProgress } from "@/components/motion";
 
 const sections = [
   ["getting-started", "Getting started"],
@@ -21,6 +22,7 @@ export default function DocsPage() {
   const model = "qwen/qwen4-35b-a3b";
   return (
     <main className="min-h-screen">
+      <ScrollProgress />
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Logo sub="Documentation" />
@@ -35,13 +37,13 @@ export default function DocsPage() {
           <nav className="flex gap-2 overflow-x-auto lg:flex-col">
             <p className="hidden px-2.5 pb-1.5 text-xs font-medium text-muted-foreground lg:block">Documentation</p>
             {sections.map(([id, label]) => (
-              <a key={id} href={`#${id}`} className="shrink-0 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground">{label}</a>
+              <a key={id} href={`#${id}`} className="nav-link shrink-0 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-all duration-300 hover:translate-x-0.5 hover:bg-muted hover:text-foreground">{label}</a>
             ))}
           </nav>
         </aside>
         <article className="min-w-0 max-w-3xl space-y-14 pb-10">
           <section id="getting-started" className="scroll-mt-24 space-y-4">
-            <h1 className="text-3xl font-semibold tracking-tight">Documentation</h1>
+            <p className="eyebrow">MILO Gateway</p><h1 className="font-display text-4xl font-medium tracking-tight">Documentation</h1>
             <p className="text-lg text-muted-foreground">One API. Multiple Models. One Gateway.</p>
             <ol className="list-decimal space-y-2.5 pl-6 leading-7 text-muted-foreground marker:text-muted-foreground">
               <li>Create an account and sign in.</li>
@@ -155,7 +157,7 @@ opencode`} />
                 ["provider_rate_limited", "NVIDIA returned 429. MILO does not rotate accounts or keys."],
                 ["provider_timeout", "NVIDIA did not answer within the configured timeout."],
               ].map(([code, text]) => (
-                <Card key={code}><CardHeader><CardTitle className="font-mono text-base">{code}</CardTitle><CardDescription>{text}</CardDescription></CardHeader></Card>
+                <Card key={code} className="hover-lift"><CardHeader><CardTitle className="font-mono text-base">{code}</CardTitle><CardDescription>{text}</CardDescription></CardHeader></Card>
               ))}
             </div>
           </section>

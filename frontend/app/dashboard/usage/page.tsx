@@ -43,7 +43,7 @@ export default function UsagePage() {
         title="Usage & analytics"
         description="Request history, tokens, latency, and errors from real gateway records."
       />
-      <form onSubmit={filter} className="grid items-end gap-4 rounded-lg border border-border bg-card p-4 shadow-card sm:p-5 md:grid-cols-[180px_180px_1fr_auto]">
+      <form onSubmit={filter} className="reveal grid items-end gap-4 rounded-xl border border-border bg-card p-4 shadow-card sm:p-5 md:grid-cols-[180px_180px_1fr_auto]">
         <div>
           <Label htmlFor="usage-from">From</Label>
           <Input id="usage-from" name="start_date" type="date" />
@@ -65,9 +65,9 @@ export default function UsagePage() {
             <Card>
               <CardHeader><CardTitle>Daily requests</CardTitle></CardHeader>
               <CardContent>
-                {data.daily.length ? <div className="flex h-44 items-end gap-2">{data.daily.map((row) => (
+                {data.daily.length ? <div className="flex h-44 items-end gap-2">{data.daily.map((row, i) => (
                   <div key={row.date} className="flex flex-1 flex-col items-center gap-2" title={`${row.date}: ${row.requests}`}>
-                    <div className="chart-bar w-full rounded-t-sm bg-primary/70 transition-colors duration-150 hover:bg-primary" style={{ height: `${Math.max(4, (row.requests / max) * 140)}px` }} />
+                    <div className="chart-bar w-full rounded-t-sm bg-primary/70 transition-colors duration-150 hover:bg-primary" style={{ height: `${Math.max(4, (row.requests / max) * 140)}px`, "--i": i } as React.CSSProperties} />
                     <span className="hidden text-[10px] text-muted-foreground xl:block">{row.date.slice(5)}</span>
                   </div>))}</div> : <EmptyState icon={BarChart3} title="No usage in this range" text="Gateway requests in the selected period will chart here." />}
               </CardContent>
@@ -83,16 +83,16 @@ export default function UsagePage() {
           <Card><CardHeader><CardTitle>By model</CardTitle></CardHeader><CardContent className="p-0">
             <Table>
               <TableHeader><TableRow><TableHead>Model</TableHead><TableHead>Requests</TableHead><TableHead>Successful</TableHead><TableHead>Tokens</TableHead><TableHead>Avg latency</TableHead></TableRow></TableHeader>
-              <TableBody>{data.by_model.map((row) => (
-                <TableRow key={row.model_id}><TableCell className="font-mono text-xs">{row.model_id}</TableCell><TableCell>{row.requests}</TableCell><TableCell>{row.successful}</TableCell><TableCell>{formatNumber(row.total_tokens)}</TableCell><TableCell>{row.average_latency_ms} ms</TableCell></TableRow>
+              <TableBody>{data.by_model.map((row, i) => (
+                <TableRow key={row.model_id} className="row-in" style={{ "--i": i } as React.CSSProperties}><TableCell className="font-mono text-xs">{row.model_id}</TableCell><TableCell>{row.requests}</TableCell><TableCell>{row.successful}</TableCell><TableCell>{formatNumber(row.total_tokens)}</TableCell><TableCell>{row.average_latency_ms} ms</TableCell></TableRow>
               ))}</TableBody>
             </Table>
           </CardContent></Card>
           <Card><CardHeader><CardTitle>Request history ({data.total})</CardTitle></CardHeader><CardContent className="p-0">
             <Table>
               <TableHeader><TableRow><TableHead>Time</TableHead><TableHead>Model</TableHead><TableHead>Protocol</TableHead><TableHead>Status</TableHead><TableHead>Tokens</TableHead><TableHead>Latency</TableHead><TableHead>Error</TableHead></TableRow></TableHeader>
-              <TableBody>{data.requests.map((row) => (
-                <TableRow key={row.id}>
+              <TableBody>{data.requests.map((row, i) => (
+                <TableRow key={row.id} className="row-in" style={{ "--i": Math.min(i, 12) } as React.CSSProperties}>
                   <TableCell>{row.created_at ? new Date(row.created_at).toLocaleString() : "—"}</TableCell>
                   <TableCell className="font-mono text-xs">{row.model_id}</TableCell>
                   <TableCell>{row.protocol}{row.streamed ? " · stream" : ""}</TableCell>

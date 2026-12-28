@@ -52,8 +52,8 @@ export default function ModelsPage() {
             <TableHead>Protocols</TableHead><TableHead>Status</TableHead>
           </TableRow></TableHeader>
           <TableBody>
-            {filtered.map((model) => (
-              <TableRow key={model.model_id}>
+            {filtered.map((model, i) => (
+              <TableRow key={model.model_id} className="row-in" style={{ "--i": i } as React.CSSProperties}>
                 <TableCell><p className="font-medium">{model.display_name}</p><p className="font-mono text-xs text-muted-foreground">{model.model_id}</p>{model.description && <p className="mt-1 max-w-md text-xs text-muted-foreground">{model.description}</p>}</TableCell>
                 <TableCell>{model.provider}</TableCell>
                 <TableCell className="tnum font-medium">{formatContext(model.context_length)}</TableCell>
