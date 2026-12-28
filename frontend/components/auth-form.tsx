@@ -60,7 +60,7 @@ function AuthFormInner({ mode }: { mode: "login" | "register" }) {
         <ThemeToggle />
       </header>
       <div className="flex flex-1 items-start justify-center px-4 pb-16 pt-8 sm:pt-14">
-        <div className="w-full max-w-[400px]">
+        <div className="reveal w-full max-w-[400px]">
           <div className="rounded-lg border border-border bg-card p-6 shadow-card sm:p-8">
             <h1 className="text-xl font-semibold tracking-tight">
               {mode === "login" ? "Log in to MILO" : "Create your account"}

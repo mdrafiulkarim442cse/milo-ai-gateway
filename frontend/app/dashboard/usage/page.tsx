@@ -59,7 +59,7 @@ export default function UsagePage() {
         <Button>Apply filters</Button>
       </form>
       {error && <ErrorBanner message={error} />}
-      {!data ? <div className="space-y-4" aria-busy="true"><div className="h-64 animate-pulse rounded-lg bg-muted" /><div className="h-64 animate-pulse rounded-lg bg-muted" /></div> : (
+      {!data ? <div className="space-y-4" aria-busy="true"><div className="h-64 skeleton rounded-lg" /><div className="h-64 skeleton rounded-lg" /></div> : (
         <>
           <div className="grid gap-4 xl:grid-cols-2">
             <Card>
@@ -67,7 +67,7 @@ export default function UsagePage() {
               <CardContent>
                 {data.daily.length ? <div className="flex h-44 items-end gap-2">{data.daily.map((row) => (
                   <div key={row.date} className="flex flex-1 flex-col items-center gap-2" title={`${row.date}: ${row.requests}`}>
-                    <div className="w-full rounded-t-sm bg-primary/70 transition-colors duration-150 hover:bg-primary" style={{ height: `${Math.max(4, (row.requests / max) * 140)}px` }} />
+                    <div className="chart-bar w-full rounded-t-sm bg-primary/70 transition-colors duration-150 hover:bg-primary" style={{ height: `${Math.max(4, (row.requests / max) * 140)}px` }} />
                     <span className="hidden text-[10px] text-muted-foreground xl:block">{row.date.slice(5)}</span>
                   </div>))}</div> : <EmptyState icon={BarChart3} title="No usage in this range" text="Gateway requests in the selected period will chart here." />}
               </CardContent>

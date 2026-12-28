@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Activity, Boxes, CheckCircle2, Coins, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { EmptyState, ErrorBanner, PageHeader, Skeleton } from "@/components/page-header";
+import { CountUp } from "@/components/count-up";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -58,13 +59,13 @@ export default function DashboardPage() {
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {cards.map((card) => (
-          <Card key={card.label}>
+          <Card key={card.label} className="hover-lift reveal">
             <CardHeader className="p-4 pb-4">
               <CardDescription className="flex items-center justify-between text-sm">
                 {card.label}
                 <card.icon className="size-4 text-muted-foreground" aria-hidden />
               </CardDescription>
-              <CardTitle className="tnum pt-1 text-2xl font-semibold leading-none tracking-tight">{formatNumber(card.value)}</CardTitle>
+              <CardTitle className="tnum pt-1 text-2xl font-semibold leading-none tracking-tight"><CountUp value={card.value} /></CardTitle>
             </CardHeader>
           </Card>
         ))}
@@ -77,7 +78,7 @@ export default function DashboardPage() {
               <div className="flex h-48 items-end gap-2">
                 {data.daily_requests.map((row) => (
                   <div key={row.date} className="flex flex-1 flex-col items-center gap-2" title={`${row.date}: ${row.requests}`}>
-                    <div className="w-full rounded-t-sm bg-primary/70 transition-colors duration-150 hover:bg-primary" style={{ height: `${Math.max(4, (row.requests / max) * 160)}px` }} />
+                    <div className="chart-bar w-full rounded-t-sm bg-primary/70 transition-colors duration-150 hover:bg-primary" style={{ height: `${Math.max(4, (row.requests / max) * 160)}px` }} />
                     <span className="hidden text-[10px] text-muted-foreground xl:block">{row.date.slice(5)}</span>
                   </div>
                 ))}

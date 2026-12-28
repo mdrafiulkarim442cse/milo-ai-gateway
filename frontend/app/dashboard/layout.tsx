@@ -60,7 +60,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex shrink-0 items-center gap-2.5 rounded-md px-2.5 py-2 text-base font-medium transition-colors duration-150",
+                  "flex shrink-0 items-center gap-2.5 rounded-md px-2.5 py-2 text-base font-medium transition-all duration-200",
                   active
                     ? "bg-muted text-foreground"
                     : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
@@ -91,7 +91,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               onClick={logout}
               aria-label="Log out"
               title="Log out"
-              className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground"
+              className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground transition-all duration-200 hover:bg-muted hover:text-foreground"
             >
               <LogOut className="size-4" aria-hidden />
             </button>
@@ -113,7 +113,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               type="search"
               placeholder="Search models…"
               aria-label="Search models"
-              className="h-9 w-full rounded-md border border-input bg-background pl-9 pr-3 text-base shadow-card transition-colors duration-150 placeholder:text-muted-foreground/70 hover:border-muted-foreground/50 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+              className="h-9 w-full rounded-md border border-input bg-background pl-9 pr-3 text-base shadow-card transition-all duration-200 placeholder:text-muted-foreground/70 hover:border-muted-foreground/50 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
             />
           </form>
           <div className="ml-auto sm:ml-0">
@@ -123,13 +123,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             type="button"
             onClick={logout}
             aria-label="Log out"
-            className="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground lg:hidden"
+            className="grid size-9 place-items-center rounded-md text-muted-foreground transition-all duration-200 hover:bg-muted hover:text-foreground lg:hidden"
           >
             <LogOut className="size-4" aria-hidden />
           </button>
         </header>
         <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <div className="mx-auto max-w-6xl">{children}</div>
+          <div className="fade-in mx-auto max-w-6xl">{children}</div>
         </main>
       </div>
     </div>

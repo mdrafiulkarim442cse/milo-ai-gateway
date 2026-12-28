@@ -104,12 +104,14 @@ export default async function LandingPage() {
       </header>
 
       {/* Hero */}
-      <section className="border-b border-border">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-center lg:py-24">
-          <div>
+      <section className="relative overflow-hidden border-b border-border">
+        <div className="dot-grid pointer-events-none absolute inset-0" aria-hidden />
+        <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-center lg:py-24">
+          <div className="reveal">
             <Badge tone="info" dot>NVIDIA NIM · OpenAI + Anthropic interfaces</Badge>
-            <h1 className="mt-5 text-4xl font-semibold leading-[1.12] tracking-tight sm:text-[44px] sm:leading-[1.1]">
-              One API for every model you route.
+            <h1 className="font-display mt-5 text-5xl font-medium leading-[1.05] sm:text-6xl">
+              One API.{" "}
+              <span className="italic text-primary">Every model</span>{" you route."}
             </h1>
             <p className="mt-4 max-w-lg text-lg text-muted-foreground">
               MILO is a self-hosted gateway between your applications and NVIDIA API Catalog models — one
@@ -131,7 +133,7 @@ export default async function LandingPage() {
               ))}
             </ul>
           </div>
-          <div>
+          <div className="reveal reveal-2">
             <CodeBlock code={curl} title="POST /v1/chat/completions" />
             <dl className="mt-4 grid grid-cols-3 divide-x divide-border rounded-lg border border-border bg-card shadow-card">
               {[
@@ -176,7 +178,7 @@ export default async function LandingPage() {
               </thead>
               <tbody>
                 {models.map((model) => (
-                  <tr key={model.model_id} className="border-b border-border transition-colors duration-150 last:border-0 hover:bg-muted/50">
+                  <tr key={model.model_id} className="fade-in border-b border-border transition-colors duration-150 last:border-0 hover:bg-muted/50">
                     <td className="px-4 py-3 pl-5">
                       <p className="font-medium">{model.display_name}</p>
                       <p className="font-mono text-xs text-muted-foreground">{model.model_id}</p>
@@ -213,7 +215,7 @@ export default async function LandingPage() {
           </p>
           <div className="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((feature) => (
-              <article key={feature.title}>
+              <article key={feature.title} className="hover-lift reveal rounded-xl border border-border bg-card p-5">
                 <span className="grid size-9 place-items-center rounded-md border border-border bg-card text-foreground shadow-card">
                   <feature.icon className="size-[18px]" aria-hidden />
                 </span>
