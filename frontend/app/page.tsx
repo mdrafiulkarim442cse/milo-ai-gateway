@@ -10,7 +10,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { CodeBlock } from "@/components/code-block";
-import { Logo } from "@/components/logo";
+import { CreditLine, Logo } from "@/components/logo";
 import { Magnetic, Marquee, Reveal, ScrollProgress, Spotlight, Tilt } from "@/components/motion";
 import { CountUp } from "@/components/count-up";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -267,9 +267,10 @@ export default async function LandingPage() {
             <Link href="/docs" className="transition-colors duration-150 hover:text-foreground">Documentation</Link>
             <Link href="/login" className="transition-colors duration-150 hover:text-foreground">Log in</Link>
           </nav>
-          <p className="w-full text-xs text-muted-foreground sm:w-auto">
-            NVIDIA-hosted models are not Anthropic Claude models.
-          </p>
+          <div className="w-full space-y-1 sm:w-auto sm:text-right">
+            <CreditLine />
+            <p className="text-xs text-muted-foreground">NVIDIA-hosted models are not Anthropic Claude models.</p>
+          </div>
         </div>
       </footer>
     </main>

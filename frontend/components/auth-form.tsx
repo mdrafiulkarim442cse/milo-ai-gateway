@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { FormEvent, Suspense, useState } from "react";
-import { Logo } from "@/components/logo";
+import { CreditLine, Logo } from "@/components/logo";
 import { SocialLogin } from "@/components/social-login";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -124,7 +124,8 @@ function AuthFormInner({ mode }: { mode: "login" | "register" }) {
               </>
             )}
           </p>
-          <p className="mt-8 text-center text-xs text-muted-foreground">
+          <CreditLine className="mt-8 text-center" />
+          <p className="mt-1.5 text-center text-xs text-muted-foreground">
             NVIDIA-hosted models are not Anthropic Claude models.
           </p>
         </div>

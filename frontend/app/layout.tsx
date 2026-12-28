@@ -9,6 +9,14 @@ const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jet
 export const metadata: Metadata = {
   title: "MILO AI Gateway",
   description: "One API. Multiple Models. One Gateway.",
+  authors: [{ name: "Md. Rafiul Karim" }],
+  creator: "Md. Rafiul Karim",
+  openGraph: {
+    title: "MILO AI Gateway",
+    description: "One API. Multiple Models. One Gateway.",
+    siteName: "MILO AI Gateway",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

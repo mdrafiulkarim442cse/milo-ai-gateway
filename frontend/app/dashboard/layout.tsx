@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BarChart3, BookOpen, Boxes, KeyRound, LayoutDashboard, LogOut, Search, Shield } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
-import { Logo } from "@/components/logo";
+import { CreditLine, Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { apiFetch, type User } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -79,6 +79,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           })}
         </nav>
         <div className="mt-auto hidden border-t border-border p-3 lg:block">
+          <CreditLine className="px-1.5 pb-2.5 leading-relaxed" />
           <div className="flex items-center gap-2.5 px-1.5 py-1">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-semibold text-primary transition-transform duration-500 hover:scale-110" aria-hidden>
               {initials || "M"}

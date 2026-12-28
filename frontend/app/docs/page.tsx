@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CodeBlock } from "@/components/code-block";
-import { Logo } from "@/components/logo";
+import { CreditLine, Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -172,6 +172,10 @@ opencode`} />
               <li>Model disappeared: sync again; retired models are marked not listed.</li>
             </ul>
           </section>
+          <footer className="border-t border-border pt-8">
+            <Logo sub="Documentation" />
+            <CreditLine className="mt-3" />
+          </footer>
         </article>
       </div>
     </main>
