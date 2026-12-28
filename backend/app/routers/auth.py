@@ -1,3 +1,4 @@
+import hashlib
 import secrets
 from datetime import datetime, timezone
 from urllib.parse import quote
@@ -11,9 +12,17 @@ from ..config import get_settings
 from ..database import get_db
 from ..deps import check_rate_limit, get_current_user
 from ..errors import GatewayError
-from ..models import User
+from ..models import SystemSetting, User
 from ..schemas import AuthResponse, LoginRequest, RegisterRequest, UserOut
-from ..security import create_access_token, hash_password, verify_password
+from pydantic import BaseModel
+
+from ..security import (
+    create_access_token,
+    create_oauth_exchange_code,
+    decode_oauth_exchange_code,
+    hash_password,
+    verify_password,
+)
 from ..services import oauth as oauth_service
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -27,9 +36,8 @@ def _set_cookie(response: Response, token: str) -> None:
         max_age=settings.access_token_minutes * 60,
         httponly=True,
         secure=settings.cookie_secure,
-        # Cross-site frontend/backend (e.g. separate Vercel domains) needs
-        # SameSite=None, which browsers only accept with Secure.
-        samesite="none" if settings.cookie_secure else "lax",
+        # Frontend proxies /api same-origin, so the cookie is first-party.
+        samesite="lax",
         path="/",
     )
 
@@ -89,7 +97,7 @@ def logout(response: Response, user: User = Depends(get_current_user), db: Sessi
         "milo_access_token",
         path="/",
         secure=settings.cookie_secure,
-        samesite="none" if settings.cookie_secure else "lax",
+        samesite="lax",
     )
     return {"ok": True}
 
@@ -190,6 +198,32 @@ async def oauth_callback(
         return RedirectResponse(
             f"{settings.frontend_url}/login?error={quote(exc.message)}", status_code=302
         )
-    response = RedirectResponse(f"{settings.frontend_url}/dashboard", status_code=302)
-    _set_cookie(response, create_access_token(user))
-    return response
+    code = create_oauth_exchange_code(user)
+    return RedirectResponse(
+        f"{settings.frontend_url}/auth/callback?code={quote(code)}", status_code=302
+    )
+
+
+class OAuthExchangeRequest(BaseModel):
+    code: str
+
+
+@router.post("/oauth/exchange", response_model=AuthResponse)
+def oauth_exchange(payload: OAuthExchangeRequest, response: Response, db: Session = Depends(get_db)):
+    try:
+        claims = decode_oauth_exchange_code(payload.code)
+    except Exception:
+        raise GatewayError(401, "oauth_exchange_invalid", "Sign-in code is invalid or expired.", "authentication_error")
+    # Single-use: record the code id; a replay finds it already present.
+    marker = "oauth_exchange_used:" + hashlib.sha256(str(claims.get("jti", "")).encode()).hexdigest()
+    if db.scalar(select(SystemSetting).where(SystemSetting.key == marker)):
+        raise GatewayError(401, "oauth_exchange_used", "Sign-in code was already used.", "authentication_error")
+    db.add(SystemSetting(key=marker, value={}))
+    user = db.get(User, int(claims["sub"]))
+    if not user or not user.is_active:
+        db.rollback()
+        raise GatewayError(401, "oauth_exchange_invalid", "Sign-in code is invalid or expired.", "authentication_error")
+    db.commit()
+    token = create_access_token(user)
+    _set_cookie(response, token)
+    return AuthResponse(user=UserOut.model_validate(user), access_token=token)

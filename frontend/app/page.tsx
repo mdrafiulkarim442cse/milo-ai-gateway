@@ -16,12 +16,14 @@ import { CountUp } from "@/components/count-up";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { API_URL, GATEWAY_URL, type Model } from "@/lib/api";
+import { GATEWAY_URL, type Model } from "@/lib/api";
 import { capability, formatContext } from "@/lib/utils";
 
 async function getModels(): Promise<Model[]> {
   try {
-    const response = await fetch(`${API_URL}/api/models`, { cache: "no-store" });
+    const backend =
+      process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || "https://milo-ai-gateway-api.vercel.app";
+    const response = await fetch(`${backend.replace(/\/$/, "")}/api/models`, { cache: "no-store" });
     if (!response.ok) return [];
     return (await response.json()) as Model[];
   } catch {

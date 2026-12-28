@@ -1,5 +1,11 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-export const GATEWAY_URL = process.env.NEXT_PUBLIC_GATEWAY_URL ?? API_URL;
+// Production: same-origin (Next rewrites proxy /api to the backend) so the
+// auth cookie is first-party and not blocked as a third-party cookie.
+export const API_URL =
+  process.env.NODE_ENV === "development"
+    ? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"
+    : "";
+export const GATEWAY_URL =
+  process.env.NEXT_PUBLIC_GATEWAY_URL ?? "https://milo-ai-gateway-api.vercel.app";
 
 export type User = {
   id: number;

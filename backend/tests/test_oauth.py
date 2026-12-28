@@ -68,8 +68,16 @@ def test_google_flow_creates_user_and_sets_cookie(client, google_configured):
         follow_redirects=False,
     )
     assert callback.status_code == 302
-    assert callback.headers["location"] == f"{settings.frontend_url}/dashboard"
-    assert "milo_access_token=" in callback.headers.get("set-cookie", "")
+    location = callback.headers["location"]
+    assert location.startswith(f"{settings.frontend_url}/auth/callback?code=")
+    code = parse_qs(urlparse(location).query)["code"][0]
+
+    exchange = client.post("/api/auth/oauth/exchange", json={"code": code})
+    assert exchange.status_code == 200
+    assert "milo_access_token=" in exchange.headers.get("set-cookie", "")
+
+    replay = client.post("/api/auth/oauth/exchange", json={"code": code})
+    assert replay.status_code == 401
 
     me = client.get("/api/auth/me")
     assert me.status_code == 200

@@ -55,3 +55,25 @@ def hash_api_key(raw: str) -> str:
     # HMAC with the server secret means a database leak alone cannot be used
     # to test candidate keys offline as easily as a plain hash.
     return hmac.new(settings.secret_key.encode(), raw.encode(), hashlib.sha256).hexdigest()
+
+
+def create_oauth_exchange_code(user: User) -> str:
+    """Short-lived signed one-time code handed to the frontend after OAuth.
+
+    The OAuth callback runs on the backend domain, so a cookie set there is
+    third-party to the frontend. Instead the frontend exchanges this code
+    through its same-origin proxy and receives a first-party cookie.
+    """
+    now = datetime.now(timezone.utc)
+    return jwt.encode(
+        {"sub": str(user.id), "purpose": "oauth_exchange", "jti": secrets.token_urlsafe(24),
+         "iat": now, "exp": now + timedelta(seconds=120)},
+        settings.secret_key, algorithm="HS256",
+    )
+
+
+def decode_oauth_exchange_code(code: str) -> dict:
+    payload = jwt.decode(code, settings.secret_key, algorithms=["HS256"])
+    if payload.get("purpose") != "oauth_exchange":
+        raise jwt.InvalidTokenError("wrong purpose")
+    return payload
